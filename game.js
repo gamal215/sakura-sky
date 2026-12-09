@@ -1674,8 +1674,8 @@ const LOOKS = [
     hemiS: 0xf0c88a, hemiG: 0x8a4a3a, hemiI: 2.25, sunC: 0xfff0d0, sunI: 1.35, fillC: 0xd4502e, fillI: .45, fog: 0xe8c48a, exp: 1.06, dens: .0006,
     spr: ['rgba(255,246,224,1)', 'rgba(240,180,110,.45)', 'rgba(200,90,58,.14)'] }
 ];
-let lookI = 6;
-try { const v = P.get('look'); lookI = v !== null ? (parseInt(v, 10) || 0) : (parseInt(localStorage.getItem('sakura-look') || '6', 10) || 0); } catch (e) { }
+let lookI = 0;
+try { const v = P.get('look'); lookI = v !== null ? (parseInt(v, 10) || 0) : (parseInt(localStorage.getItem('sakura-look') || '0', 10) || 0); } catch (e) { }
 lookI = ((lookI % LOOKS.length) + LOOKS.length) % LOOKS.length;
 function applyLook(i, quiet) {
   lookI = ((i % LOOKS.length) + LOOKS.length) % LOOKS.length;
