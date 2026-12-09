@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1448">
+
+
+<title>سماء الساكورا</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0f2e;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+#hud .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;text-shadow:0 2px 6px #000a;font-size:15px}
+#hud .pill{background:#1b0d3399;border:1px solid #ffb86c55;border-radius:20px;padding:4px 12px}
+#arrow{position:absolute;top:46px;left:50%;margin-left:-20px;width:40px;height:40px;font-size:30px;line-height:40px;text-align:center;color:#ffd36b;text-shadow:0 0 10px #ff8a00;transition:none}
+#dist{position:absolute;top:84px;width:100%;text-align:center;font-size:13px;opacity:.85;text-shadow:0 1px 4px #000}
+#msg{position:absolute;top:30%;width:100%;text-align:center;font-size:26px;font-weight:800;color:#ffe2a0;text-shadow:0 0 18px #ff7a00;opacity:0;transition:opacity .4s}
+.btn::after{content:'';position:absolute;inset:-8px;border-radius:50%}
+.btn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid #ffc87a99;background:#3a1a5aaa;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;touch-action:none}
+#bBoost{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:74px;height:74px}
+#bLand{right:calc(18px + env(safe-area-inset-right));bottom:calc(98px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:13px}
+#bTalk{right:calc(110px + env(safe-area-inset-right));bottom:calc(108px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:13px;display:none}
+body.walk #bTalk{display:flex}
+#bDash{display:none}
+body.walk #bDash{display:flex}
+#bShip{right:calc(110px + env(safe-area-inset-right));bottom:calc(176px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:13px;display:none;background:#1a4a6aaa}
+body.walk #bShip.on{display:flex}
+#quest{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin-top:34px;font-size:12px;background:#1b0d33aa;border-radius:12px;padding:2px 10px;pointer-events:none}
+#bFire{right:calc(100px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px;background:#c4457faa;border-color:#ffb2cf}
+.btn.on{background:#ff8a00cc}
+#zone{position:fixed;left:0;top:0;width:55%;height:100%;pointer-events:auto;touch-action:none;display:none}
+#stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid #ffffff55;border-radius:50%;display:none;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#ffffffaa}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 70%,#ff8a3d55,#2a1448ee 70%);text-align:center;padding:16px;overflow:auto}
+#menu h1{margin:0;font-size:clamp(34px,9vh,58px);color:#ffe2a0;text-shadow:0 0 24px #ff6a00}
+#menu p{max-width:520px;line-height:1.7;font-size:15px;margin:8px 0;opacity:.92}
+#go{margin-top:10px;font-size:22px;font-weight:800;color:#2a1448;background:linear-gradient(#ffe08a,#ff9a3c);border:0;border-radius:30px;padding:12px 44px;touch-action:manipulation}
+#qrow{margin:6px 0}.qb{font:inherit;font-size:14px;color:#fff;background:#3a1a5a99;border:1px solid #ffc87a77;border-radius:16px;padding:5px 16px;margin:0 3px}.qb.sel{background:#ff9a3c;color:#2a1448;font-weight:800}
+body.photo #hud,body.photo .btn,body.photo #dlg,body.photo #hit,body.photo #zone,body.photo #stick,body.photo #winfo,body.photo #tinfo,body.photo #lvhud,body.photo #quest,body.photo #msg{display:none!important}
+#load{font-size:13px;opacity:.7;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="zone"></div><div id="stick"><div id="knob"></div></div>
+<div id="hud">
+ <div class="top"><span class="pill" id="sScore">النقاط 0</span><span class="pill" id="sRing">الحلقات 0/13</span><span class="pill" id="sFoe">اكتشافات 0/6</span></div>
+ <div id="hpw" style="position:absolute;top:84px;left:12px;width:110px;height:10px;border:1px solid #fff6;border-radius:6px;overflow:hidden;display:none"><div id="hpb" style="height:100%;width:100%;background:linear-gradient(90deg,#ff6a7a,#ffb86c)"></div></div><div id="wanted" style="position:absolute;top:104px;width:100%;text-align:center;font-weight:800;color:#ffd0d0;text-shadow:0 0 8px #f00;display:none"></div><div id="arrow">▲</div><div id="dist"></div><div id="msg"></div>
+ <div class="btn" id="bQ" style="top:calc(46px + env(safe-area-inset-top));left:12px;width:58px;height:34px;border-radius:17px;font-size:12px">متوسط</div><div class="btn" id="bM" style="top:calc(46px + env(safe-area-inset-top));left:78px;width:44px;height:34px;border-radius:17px;font-size:16px">🔊</div><div class="btn" id="bLand">هبوط</div><div class="btn" id="bTalk">تكلم</div><div class="btn" id="bFire">بتلات<br>🌸</div><div class="btn" id="bShip">أبحر</div><div id="quest"></div><div class="btn" id="bBoost">اندفاع</div><div class="btn" id="bDash" style="right:calc(190px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px;background:#2a6ac4aa;border-color:#9ac8ff">مراوغة<br>💨</div>
+</div>
+<div id="hit" style="position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,#0000 40%,#d0102099)"></div><div id="dlg" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,66%);background:#1b0d33ee;border:1px solid #ffc87a88;border-radius:14px;padding:8px 14px;display:none;pointer-events:none;font-size:15px;line-height:1.6"></div>
+<div id="menu">
+ <h1>سماء الساكورا</h1>
+ <p>ساموراي بيحلّق فوق يابان قديمة عند الغروب: قلعة وقرى وبوابات حمراء وأشجار كرز وجبل بعيد وناس ماشية في الشوارع. تحليق هادي واستكشاف على موسيقى. تقدر تهبط وتكلّم الناس وتقاتل (لعب بدون دم)، لكن لو قتلت مدنيين هتبقى «مطلوب» والحرس يطاردك. في بحر وراه مملكة شراعية. البيوت بتنهار لو ضربتها أو خبطت فيها، وأهل المدينة بيبنوها تاني.</p>
+ <p>اسحب بإصبعك على يسار الشاشة للتوجيه، و«اندفاع» للسرعة، و«هبوط/تحليق» للتبديل، و«بتلات» لنسمة زهر، وعلى الأرض «تكلم» و«اضرب». اكتشف الأماكن وعدّي من الحلقات الذهبية. (كيبورد: الأسهم أو WASD، Shift اندفاع، Space بتلات، L هبوط، E تكلم، F اضرب)</p>
+ <div id="qrow"><span style="font-size:13px;opacity:.85">الجودة:</span> <button class="qb" data-q="low">خفيف</button><button class="qb" data-q="mid">متوسط</button><button class="qb" data-q="high">عالي</button></div>
+ <button id="go" disabled>جاري التحميل…</button>
+ <div style="margin-top:8px;font-size:13px;opacity:.8">© جمال أيمن</div>
+ <div id="load"></div>
+</div>
+<script type="module" src="game.js"></script>
+
+</body>
+</html>
