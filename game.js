@@ -100,7 +100,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 24, 16), skyMat); sky.
 // glow sprite for sun
 function glowTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(s => gr.addColorStop(s[0], s[1])); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(230,255,248,1)'], [.12, 'rgba(110,240,215,.5)'], [.45, 'rgba(60,160,190,.12)'], [1, 'rgba(60,100,200,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false, transparent: true }));
-sunSprite.scale.set(650, 650, 1); sunSprite.renderOrder = -9; scene.add(sunSprite);
+sunSprite.scale.set(430, 430, 1); sunSprite.renderOrder = -9; scene.add(sunSprite);
 const flares = [];
 for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(160,255,230,.5)'], [.6, 'rgba(120,160,255,.12)'], [1, 'rgba(100,100,255,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false, transparent: true })); s.renderOrder = 50; scene.add(s); flares.push(s); }
 
@@ -1681,7 +1681,7 @@ const LOOKS = [
     hemiS: 0xb8a0e8, hemiG: 0xb08c92, hemiI: 1.75, sunC: 0xeee6ff, sunI: 2.5, fillC: 0xff9ac0, fillI: .8, fog: 0xb86aa6, exp: 1.3,
     spr: ['rgba(230,255,248,1)', 'rgba(110,240,215,.5)', 'rgba(60,160,190,.12)'] },
   { n: 'ملصق', zen: 0x23335c, mid: 0xc85a3a, hor: 0xf0c88a, low: 0xd4502e, ca: 0xd4502e, cb: 0xf0c88a, gl: 0xffd7a0,
-    hemiS: 0xf0c88a, hemiG: 0x8a4a3a, hemiI: 2.25, sunC: 0xfff0d0, sunI: 1.35, fillC: 0xd4502e, fillI: .45, fog: 0xe8c48a, exp: 1.06, dens: .0006,
+    hemiS: 0xf0c88a, hemiG: 0x8a4a3a, hemiI: 2.25, sunC: 0xfff0d0, sunI: 1.35, fillC: 0xd4502e, fillI: .45, fog: 0xe8c48a, exp: 1.06, dens: .00018,
     spr: ['rgba(255,246,224,1)', 'rgba(240,180,110,.45)', 'rgba(200,90,58,.14)'] }
 ];
 let lookI = 0;
@@ -1702,9 +1702,10 @@ function applyLook(i, quiet) {
   if (L.dens) { scene.fog.density = L.dens; WX_FOG0 = L.dens; }
   renderer.toneMappingExposure = L.exp;
   const S2 = L.spr;
-  sunSprite.material.map = glowTex([[0, S2[0]], [.12, S2[1]], [.45, S2[2]], [1, 'rgba(0,0,0,0)']]);
+  sunSprite.material.map = glowTex([[0, S2[0]], [.18, S2[1]], [.42, S2[2]], [.66, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']]);
   sunSprite.material.needsUpdate = true;
   for (const f of flares) f.material.color.setHex(L.gl);
+  sunSprite.material.opacity = 0.62;
   try { localStorage.setItem('sakura-look', String(lookI)); } catch (e) { }
   if (!quiet) toast('🎨 ' + L.n);
 }
