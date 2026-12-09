@@ -1670,9 +1670,12 @@ const LOOKS = [
   { n: 'ساكورا بنفسجي', zen: 0x1a1f73, mid: 0x733884, hor: 0xd9669a, low: 0x8c4772, ca: 0x613380, cb: 0xcc6bb2, gl: 0x4fe8d0,
     hemiS: 0xb8a0e8, hemiG: 0xb08c92, hemiI: 1.75, sunC: 0xeee6ff, sunI: 2.5, fillC: 0xff9ac0, fillI: .8, fog: 0xb86aa6, exp: 1.3,
     spr: ['rgba(230,255,248,1)', 'rgba(110,240,215,.5)', 'rgba(60,160,190,.12)'] }
+  { n: 'ملصق', zen: 0x23335c, mid: 0xc85a3a, hor: 0xf0c88a, low: 0xd4502e, ca: 0xd4502e, cb: 0xf0c88a, gl: 0xffd7a0,
+    hemiS: 0xf0c88a, hemiG: 0x8a4a3a, hemiI: 2.25, sunC: 0xfff0d0, sunI: 1.35, fillC: 0xd4502e, fillI: .45, fog: 0xe8c48a, exp: 1.06, dens: .0006,
+    spr: ['rgba(255,246,224,1)', 'rgba(240,180,110,.45)', 'rgba(200,90,58,.14)'] }
 ];
-let lookI = 0;
-try { const v = P.get('look'); lookI = v !== null ? (parseInt(v, 10) || 0) : (parseInt(localStorage.getItem('sakura-look') || '0', 10) || 0); } catch (e) { }
+let lookI = 6;
+try { const v = P.get('look'); lookI = v !== null ? (parseInt(v, 10) || 0) : (parseInt(localStorage.getItem('sakura-look') || '6', 10) || 0); } catch (e) { }
 lookI = ((lookI % LOOKS.length) + LOOKS.length) % LOOKS.length;
 function applyLook(i, quiet) {
   lookI = ((i % LOOKS.length) + LOOKS.length) % LOOKS.length;
