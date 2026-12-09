@@ -1693,7 +1693,6 @@ function applyLook(i, quiet) {
   u.uZen.value.setHex(L.zen); u.uMid.value.setHex(L.mid); u.uHor.value.setHex(L.hor); u.uLow.value.setHex(L.low);
   u.uCloudA.value.setHex(L.ca); u.uCloudB.value.setHex(L.cb); u.uGlow.value.setHex(L.gl);
   u.uPoster.value = L.n === 'ملصق' ? 1 : 0;
-  posterU.value = L.n === 'ملصق' ? 1 : 0;
   hemi.color.setHex(L.hemiS); hemi.groundColor.setHex(L.hemiG);
   sun.color.setHex(L.sunC); fill.color.setHex(L.fillC);
   baseHemi = L.hemiI; baseSun = L.sunI; baseFill = L.fillI;
@@ -1707,30 +1706,6 @@ function applyLook(i, quiet) {
   for (const f of flares) f.material.color.setHex(L.gl);
   try { localStorage.setItem('sakura-look', String(lookI)); } catch (e) { }
   if (!quiet) toast('🎨 ' + L.n);
-}
-
-// === flat poster pass: hard-banded lighting for the poster look ===
-const posterU = { value: 0 };
-{
-  const seen = new Set();
-  scene.traverse(o => {
-    const mm = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
-    for (const m of mm) {
-      if (!m || seen.has(m) || !m.isMaterial) continue;
-      if (m.isShaderMaterial || m.isSpriteMaterial || m.isMeshBasicMaterial) continue;
-      seen.add(m);
-      const prev = m.onBeforeCompile;
-      m.onBeforeCompile = (sh, r) => {
-        if (prev) prev(sh, r);
-        sh.uniforms.uPosterAmt = posterU;
-        sh.fragmentShader = 'uniform float uPosterAmt;\n' + sh.fragmentShader.replace(
-          '#include <dithering_fragment>',
-          '#include <dithering_fragment>\n  if(uPosterAmt>0.5){ float lum=dot(gl_FragColor.rgb,vec3(.299,.587,.114)); vec3 q=floor(gl_FragColor.rgb*3.0+0.35)/3.0; gl_FragColor.rgb=mix(vec3(lum),q,0.88); }');
-      };
-      m.customProgramCacheKey = () => 'poster';
-      m.needsUpdate = true;
-    }
-  });
 }
 
 applyLook(lookI, true);
