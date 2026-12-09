@@ -88,9 +88,9 @@ const skyMat = new THREE.ShaderMaterial({
      vec3 flatc=mix(hor,mid,step(0.16+drift,y));
      flatc=mix(flatc,zen,step(0.50+drift,y));
      flatc=mix(uLow,flatc,step(0.0,y));
-     if(y>0.){ vec2 uv2=d.xz/(y+.12)*1.1+vec2(uTime*.004,0.); float cl2=fbm(uv2*1.05); float cov=step(0.58,cl2)*step(0.03,y); flatc=mix(flatc,cb,cov*0.92); }
+     if(y>0.){ vec2 uv2=d.xz/(y+.12)*1.1+vec2(uTime*.004,0.); float cl2=fbm(uv2*1.05); float cov=step(0.58,cl2)*step(0.03,y); flatc=mix(flatc,uCloudB,cov*0.92); }
      float sd2=max(dot(d,normalize(uSun)),0.);
-     flatc+=gl*step(0.985,sd2)*0.55;
+     flatc+=uGlow*step(0.985,sd2)*0.55;
      c=flatc;
    }
    gl_FragColor=vec4(c,1.);}`
@@ -1693,6 +1693,7 @@ function applyLook(i, quiet) {
   u.uZen.value.setHex(L.zen); u.uMid.value.setHex(L.mid); u.uHor.value.setHex(L.hor); u.uLow.value.setHex(L.low);
   u.uCloudA.value.setHex(L.ca); u.uCloudB.value.setHex(L.cb); u.uGlow.value.setHex(L.gl);
   u.uPoster.value = L.n === 'ملصق' ? 1 : 0;
+  setPoster(L.n === 'ملصق');
   hemi.color.setHex(L.hemiS); hemi.groundColor.setHex(L.hemiG);
   sun.color.setHex(L.sunC); fill.color.setHex(L.fillC);
   baseHemi = L.hemiI; baseSun = L.sunI; baseFill = L.fillI;
@@ -1706,6 +1707,42 @@ function applyLook(i, quiet) {
   for (const f of flares) f.material.color.setHex(L.gl);
   try { localStorage.setItem('sakura-look', String(lookI)); } catch (e) { }
   if (!quiet) toast('🎨 ' + L.n);
+}
+
+
+// === poster pass: swap lit materials for 3-step toon (hard shadow bands), no custom shaders ===
+const toonGrad = (() => {
+  const d = new Uint8Array([90, 90, 90, 255, 160, 160, 160, 255, 255, 255, 255, 255]);
+  const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat);
+  t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+  return t;
+})();
+const toonCache = new Map();
+function toonOf(m) {
+  let t = toonCache.get(m);
+  if (t) return t;
+  t = new THREE.MeshToonMaterial({
+    color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+    vertexColors: !!m.vertexColors, map: m.map || null, gradientMap: toonGrad,
+    transparent: !!m.transparent, opacity: m.opacity === undefined ? 1 : m.opacity, side: m.side,
+    emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0x000000)
+  });
+  t.userData.__orig = m; toonCache.set(m, t); return t;
+}
+let posterOn = false;
+function setPoster(on) {
+  if (on === posterOn) return;
+  posterOn = on;
+  scene.traverse(o => {
+    if (!o.material) return;
+    const arr = Array.isArray(o.material) ? o.material : [o.material];
+    const out = arr.map(m => {
+      if (!m) return m;
+      if (on) return (m.isMeshLambertMaterial || m.isMeshPhongMaterial) ? toonOf(m) : m;
+      return (m.userData && m.userData.__orig) ? m.userData.__orig : m;
+    });
+    o.material = Array.isArray(o.material) ? out : out[0];
+  });
 }
 
 applyLook(lookI, true);
