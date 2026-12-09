@@ -61,9 +61,9 @@ const fill = new THREE.DirectionalLight(0xff9ac0, 0.8); fill.position.set(-.35, 
 // sky dome
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { uSun: { value: sunDir }, uTime: { value: 0 }, uZen: { value: new THREE.Color(0x5c8fc7) }, uMid: { value: new THREE.Color(0x9ec3d8) }, uHor: { value: new THREE.Color(0xffe6c4) }, uLow: { value: new THREE.Color(0xe8c9a0) }, uCloudA: { value: new THREE.Color(0xcfd9e6) }, uCloudB: { value: new THREE.Color(0xfff3dc) }, uGlow: { value: new THREE.Color(0xffd9a0) } },
+  uniforms: { uSun: { value: sunDir }, uTime: { value: 0 }, uZen: { value: new THREE.Color(0x5c8fc7) }, uMid: { value: new THREE.Color(0x9ec3d8) }, uHor: { value: new THREE.Color(0xffe6c4) }, uLow: { value: new THREE.Color(0xe8c9a0) }, uCloudA: { value: new THREE.Color(0xcfd9e6) }, uCloudB: { value: new THREE.Color(0xfff3dc) }, uGlow: { value: new THREE.Color(0xffd9a0) }, uPoster: { value: 0 } },
   vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',
-  fragmentShader: `varying vec3 vD;uniform vec3 uSun,uZen,uMid,uHor,uLow,uCloudA,uCloudB,uGlow;uniform float uTime;
+  fragmentShader: `varying vec3 vD;uniform vec3 uSun,uZen,uMid,uHor,uLow,uCloudA,uCloudB,uGlow;uniform float uTime;uniform float uPoster;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1)),f.x),f.y);}
   float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
@@ -82,6 +82,16 @@ const skyMat = new THREE.ShaderMaterial({
      cc+=uGlow*pow(sd,10.)*.4*(1.-cov*.3);
      cov*=smoothstep(.02,.18,y);
      c=mix(c,cc,cov*.88);
+   }
+   if(uPoster>0.5){
+     float drift=sin(uTime*0.05)*0.018;
+     vec3 flatc=mix(hor,mid,step(0.16+drift,y));
+     flatc=mix(flatc,zen,step(0.50+drift,y));
+     flatc=mix(uLow,flatc,step(0.0,y));
+     if(y>0.){ vec2 uv2=d.xz/(y+.12)*1.1+vec2(uTime*.004,0.); float cl2=fbm(uv2*1.05); float cov=step(0.58,cl2)*step(0.03,y); flatc=mix(flatc,cb,cov*0.92); }
+     float sd2=max(dot(d,normalize(uSun)),0.);
+     flatc+=gl*step(0.985,sd2)*0.55;
+     c=flatc;
    }
    gl_FragColor=vec4(c,1.);}`
 });
@@ -1669,7 +1679,7 @@ const LOOKS = [
     spr: ['rgba(255,246,220,1)', 'rgba(230,180,110,.5)', 'rgba(180,130,80,.14)'] },
   { n: 'ساكورا بنفسجي', zen: 0x1a1f73, mid: 0x733884, hor: 0xd9669a, low: 0x8c4772, ca: 0x613380, cb: 0xcc6bb2, gl: 0x4fe8d0,
     hemiS: 0xb8a0e8, hemiG: 0xb08c92, hemiI: 1.75, sunC: 0xeee6ff, sunI: 2.5, fillC: 0xff9ac0, fillI: .8, fog: 0xb86aa6, exp: 1.3,
-    spr: ['rgba(230,255,248,1)', 'rgba(110,240,215,.5)', 'rgba(60,160,190,.12)'] }
+    spr: ['rgba(230,255,248,1)', 'rgba(110,240,215,.5)', 'rgba(60,160,190,.12)'] },
   { n: 'ملصق', zen: 0x23335c, mid: 0xc85a3a, hor: 0xf0c88a, low: 0xd4502e, ca: 0xd4502e, cb: 0xf0c88a, gl: 0xffd7a0,
     hemiS: 0xf0c88a, hemiG: 0x8a4a3a, hemiI: 2.25, sunC: 0xfff0d0, sunI: 1.35, fillC: 0xd4502e, fillI: .45, fog: 0xe8c48a, exp: 1.06, dens: .0006,
     spr: ['rgba(255,246,224,1)', 'rgba(240,180,110,.45)', 'rgba(200,90,58,.14)'] }
@@ -1682,6 +1692,8 @@ function applyLook(i, quiet) {
   const L = LOOKS[lookI], u = skyMat.uniforms;
   u.uZen.value.setHex(L.zen); u.uMid.value.setHex(L.mid); u.uHor.value.setHex(L.hor); u.uLow.value.setHex(L.low);
   u.uCloudA.value.setHex(L.ca); u.uCloudB.value.setHex(L.cb); u.uGlow.value.setHex(L.gl);
+  u.uPoster.value = L.n === 'ملصق' ? 1 : 0;
+  posterU.value = L.n === 'ملصق' ? 1 : 0;
   hemi.color.setHex(L.hemiS); hemi.groundColor.setHex(L.hemiG);
   sun.color.setHex(L.sunC); fill.color.setHex(L.fillC);
   baseHemi = L.hemiI; baseSun = L.sunI; baseFill = L.fillI;
@@ -1696,6 +1708,31 @@ function applyLook(i, quiet) {
   try { localStorage.setItem('sakura-look', String(lookI)); } catch (e) { }
   if (!quiet) toast('🎨 ' + L.n);
 }
+
+// === flat poster pass: hard-banded lighting for the poster look ===
+const posterU = { value: 0 };
+{
+  const seen = new Set();
+  scene.traverse(o => {
+    const mm = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of mm) {
+      if (!m || seen.has(m) || !m.isMaterial) continue;
+      if (m.isShaderMaterial || m.isSpriteMaterial || m.isMeshBasicMaterial) continue;
+      seen.add(m);
+      const prev = m.onBeforeCompile;
+      m.onBeforeCompile = (sh, r) => {
+        if (prev) prev(sh, r);
+        sh.uniforms.uPosterAmt = posterU;
+        sh.fragmentShader = 'uniform float uPosterAmt;\n' + sh.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          '#include <dithering_fragment>\n  if(uPosterAmt>0.5){ float lum=dot(gl_FragColor.rgb,vec3(.299,.587,.114)); vec3 q=floor(gl_FragColor.rgb*3.0+0.35)/3.0; gl_FragColor.rgb=mix(vec3(lum),q,0.88); }');
+      };
+      m.customProgramCacheKey = () => 'poster';
+      m.needsUpdate = true;
+    }
+  });
+}
+
 applyLook(lookI, true);
 { const b = mkB('🎨', 334); b.title = 'لوحة الألوان'; b.addEventListener('pointerdown', e => { e.preventDefault(); applyLook(lookI + 1); }); }
 window.__look = applyLook; window.__looks = LOOKS.map(l => l.n); window.__lookI = () => lookI;
