@@ -1665,7 +1665,7 @@ Object.assign(window.__game, { fwBurst, festGet: () => festOn, setFest: v => { f
 // ===== v29: لوحات الألوان — Brushland-style colour looks (hand-painted warm light) =====
 const LOOKS = [
   { n: 'لوحة مرسومة', zen: 0x3f7fc4, mid: 0x9cc6e2, hor: 0xffdfae, low: 0xe0bd90, ca: 0xc8d6e6, cb: 0xfff0d2, gl: 0xffd08a,
-    hemiS: 0xd6e8ff, hemiG: 0xd8b488, hemiI: 1.45, sunC: 0xfff0cc, sunI: 3.2, fillC: 0xffb184, fillI: .38, fog: 0xe2c8a2, exp: 1.12, dens: .00078,
+    hemiS: 0xd6e8ff, hemiG: 0xd8b488, hemiI: 1.45, sunC: 0xfff0cc, sunI: 3.4, fillC: 0xffb184, fillI: .34, fog: 0xe2c8a2, exp: 1.15, dens: .00034,
     spr: ['rgba(255,251,240,1)', 'rgba(255,214,150,.5)', 'rgba(240,170,110,.12)'] },
   { n: 'غروب ذهبي', zen: 0x6a5a8a, mid: 0xe08a6a, hor: 0xffb066, low: 0xc98a5a, ca: 0xb87a86, cb: 0xffcf9a, gl: 0xffb04a,
     hemiS: 0xffd0a8, hemiG: 0xa87860, hemiI: 1.7, sunC: 0xffcf8a, sunI: 2.6, fillC: 0xff9a6a, fillI: .7, fog: 0xf2b98a, exp: 1.28,
