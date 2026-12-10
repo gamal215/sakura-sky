@@ -1116,9 +1116,15 @@ function grassTick() {
   const dm = new THREE.Mesh(mergeCol(parts), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x201004 })); dm.castShadow = true; scene.add(dm); window.__dojo = dm; }
 
 // ===== v21: Japanese atmosphere: falling sakura petals, big sakura trees, bamboo, Fuji-like mountain =====
-const PTN = 300, ptM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .13), new THREE.MeshBasicMaterial({ color: 0xffc4d6, side: THREE.DoubleSide, fog: true }), PTN); ptM.frustumCulled = false; ptM.count = 0; scene.add(ptM);
-const ptS = []; for (let i = 0; i < PTN; i++) ptS.push({ x: Math.random(), y: Math.random(), z: Math.random(), v: .8 + Math.random() * 1.1, p: Math.random() * 6.28, r: Math.random() * 6.28 });
+const PTN = 300, ptM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.34, .22), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: true }), PTN); ptM.frustumCulled = false; ptM.count = 0; scene.add(ptM);
+const PTC = [0xffc4d6, 0xffd8e4, 0xf7a8c0, 0xffe6d4, 0xfdd3e2];
+const ptS = []; for (let i = 0; i < PTN; i++) ptS.push({ x: Math.random(), y: Math.random(), z: Math.random(), v: .8 + Math.random() * 1.1, p: Math.random() * 6.28, r: Math.random() * 6.28, sc: .65 + Math.random() * 1.05, c: PTC[i % PTC.length] });
+{ const _c = new THREE.Color(); for (let i = 0; i < PTN; i++) ptM.setColorAt(i, _c.setHex(ptS[i].c)); if (ptM.instanceColor) ptM.instanceColor.needsUpdate = true; }
 const ptO = new THREE.Object3D(); let ptT = 0;
+// near-field petal layer: a few big flat petals drifting past the camera (poster silhouettes)
+const PNN = 34, pnM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.95, .62), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: true }), PNN); pnM.frustumCulled = false; scene.add(pnM);
+const pnS = []; for (let i = 0; i < PNN; i++) pnS.push({ x: Math.random(), y: Math.random(), z: Math.random(), v: 1.0 + Math.random() * .9, p: Math.random() * 6.28, r: Math.random() * 6.28, sc: .6 + Math.random() * .9, c: PTC[(i * 3) % PTC.length] });
+{ const _c2 = new THREE.Color(); for (let i = 0; i < PNN; i++) pnM.setColorAt(i, _c2.setHex(pnS[i].c)); if (pnM.instanceColor) pnM.instanceColor.needsUpdate = true; }
 
 // === birds: a slow flock circling over the city (living-world layer) ===
 const BIRD_N = 26;
@@ -1157,13 +1163,21 @@ function birdTick(t) {
 }
 
 function petalTick(dt) {
-  const n = quality === 'low' ? 60 : quality === 'mid' ? 150 : 240; ptM.count = n; if (window.__bm) window.__bm.count = Math.floor(window.__bm.userData.n * (quality === 'low' ? .3 : quality === 'mid' ? .65 : 1)); ptT += dt; const W = 70, H = 28;
+  const n = quality === 'low' ? 90 : quality === 'mid' ? 170 : 260; ptM.count = n; if (window.__bm) window.__bm.count = Math.floor(window.__bm.userData.n * (quality === 'low' ? .3 : quality === 'mid' ? .65 : 1)); ptT += dt; const W = 70, H = 28;
   for (let i = 0; i < n; i++) { const s = ptS[i];
     const fy = ((s.y - ptT * s.v * .035) % 1 + 1) % 1, fx = ((s.x + ptT * .012) % 1 + 1) % 1;
     const x = W * (fx + Math.round((st.x / W) - fx)) + Math.sin(ptT * .9 + s.p) * 2.2, z = W * (s.z + Math.round((st.z / W) - s.z)) + Math.cos(ptT * .7 + s.p) * 2.2;
     const gy = Math.max(height(x, z), 0); const y = gy + .4 + fy * H;
-    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 2 + s.r, ptT * 1.4 + s.p, s.r); ptO.updateMatrix(); ptM.setMatrixAt(i, ptO.matrix); }
+    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 2 + s.r, ptT * 1.4 + s.p, s.r); ptO.scale.setScalar(s.sc); ptO.updateMatrix(); ptM.setMatrixAt(i, ptO.matrix); }
   ptM.instanceMatrix.needsUpdate = true;
+  const nn = quality === 'low' ? 12 : quality === 'mid' ? 24 : PNN; pnM.count = nn;
+  const W2 = 26, H2 = 15;
+  for (let i = 0; i < nn; i++) { const s = pnS[i];
+    const fy = ((s.y - ptT * s.v * .05) % 1 + 1) % 1, fx = ((s.x + ptT * .018) % 1 + 1) % 1;
+    const x = W2 * (fx + Math.round((st.x / W2) - fx)) + Math.sin(ptT * .8 + s.p) * 1.8, z = W2 * (s.z + Math.round((st.z / W2) - s.z)) + Math.cos(ptT * .6 + s.p) * 1.8;
+    const gy = Math.max(height(x, z), 0); const y = gy + 1.2 + fy * H2;
+    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 1.6 + s.r, ptT * 1.1 + s.p, s.r + Math.sin(ptT + s.p) * .5); ptO.scale.setScalar(s.sc); ptO.updateMatrix(); pnM.setMatrixAt(i, ptO.matrix); }
+  pnM.instanceMatrix.needsUpdate = true;
 }
 { // hero sakura trees around dojo, village and the castle approach
   const parts = [];
