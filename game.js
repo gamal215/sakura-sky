@@ -1119,6 +1119,43 @@ function grassTick() {
 const PTN = 300, ptM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .13), new THREE.MeshBasicMaterial({ color: 0xffc4d6, side: THREE.DoubleSide, fog: true }), PTN); ptM.frustumCulled = false; ptM.count = 0; scene.add(ptM);
 const ptS = []; for (let i = 0; i < PTN; i++) ptS.push({ x: Math.random(), y: Math.random(), z: Math.random(), v: .8 + Math.random() * 1.1, p: Math.random() * 6.28, r: Math.random() * 6.28 });
 const ptO = new THREE.Object3D(); let ptT = 0;
+
+// === birds: a slow flock circling over the city (living-world layer) ===
+const BIRD_N = 26;
+const birdGeo = (() => {
+  const a = new THREE.BoxGeometry(5.2, .36, 1.0); a.translate(2.6, 0, 0); a.rotateZ(0.42);
+  const b = new THREE.BoxGeometry(5.2, .36, 1.0); b.translate(-2.6, 0, 0); b.rotateZ(-0.42);
+  const pos = [], nor = [];
+  for (const g0 of [a, b]) { const g = g0.toNonIndexed(); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); }
+  const m = new THREE.BufferGeometry();
+  m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return m;
+})();
+const birds = new THREE.InstancedMesh(birdGeo, new THREE.MeshBasicMaterial({ color: 0x2a2233 }), BIRD_N);
+birds.frustumCulled = false; scene.add(birds);
+const birdD = [];
+for (let i = 0; i < BIRD_N; i++) birdD.push({ a: R() * 6.28, r: 200 + R() * 210, h: 88 + R() * 110, sp: .07 + R() * .07, ph: R() * 6.28, fl: 2.4 + R() * 1.6 });
+const _bm = new THREE.Matrix4(), _bv = new THREE.Vector3(), _be = new THREE.Euler(), _bq = new THREE.Quaternion(), _bs = new THREE.Vector3();
+function birdTick(t) {
+  const on = quality === 'low' ? 16 : BIRD_N;
+  birds.count = on;
+  for (let i = 0; i < on; i++) {
+    const b = birdD[i];
+    const ang = b.a + t * b.sp;
+    const x = Math.cos(ang) * b.r + Math.sin(t * .5 + b.ph) * 12;
+    const z = Math.sin(ang) * b.r + Math.cos(t * .4 + b.ph) * 12;
+    const y = b.h + Math.sin(t * .8 + b.ph) * 7;
+    _be.set(0, -ang + Math.PI / 2, Math.sin(t * b.fl + b.ph) * .55);
+    _bq.setFromEuler(_be);
+    _bs.set(1, 1, 1);
+    _bv.set(x, y, z);
+    _bm.compose(_bv, _bq, _bs);
+    birds.setMatrixAt(i, _bm);
+  }
+  birds.instanceMatrix.needsUpdate = true;
+}
+
 function petalTick(dt) {
   const n = quality === 'low' ? 60 : quality === 'mid' ? 150 : 240; ptM.count = n; if (window.__bm) window.__bm.count = Math.floor(window.__bm.userData.n * (quality === 'low' ? .3 : quality === 'mid' ? .65 : 1)); ptT += dt; const W = 70, H = 28;
   for (let i = 0; i < n; i++) { const s = ptS[i];
@@ -1348,7 +1385,7 @@ function animalsTick(dt) {
   for (let i = 0; i < HRN; i++) { const h = HOR[i]; Q.setFromEuler(E.set(0, h.a + Math.sin(st.t * .3 + h.ph) * .3, 0)); M.compose(V3.set(h.x, height(h.x, h.z) + Math.sin(st.t * .8 + h.ph) * .02, h.z), Q, Sc.set(.85, .85, .85)); hrM.setMatrixAt(i, M); } hrM.instanceMatrix.needsUpdate = true;
 }
 worldSeason();
-function progTick(dt) { warTick(dt); animalsTick(dt); sackTick(); if (gameFrame % 6 === 0) flowerTick(); dayTick(dt); deerTick(dt); craneTick(dt); ffTick(dt); chTick(dt); petalTick(dt); if (fireHeld && st.mode === 'walk' && !sailing) { holdT += dt; if (holdT >= .9 && gameFrame % 3 === 0) emit(st.x + (Math.random() - .5) * 1.4, st.y + 1 + Math.random() * 1.6, st.z + (Math.random() - .5) * 1.4, 0, 2, 0, .5, 1.8, 0); } orbTick(dt); bossTick(dt); samNinTick(dt); if (gameFrame % 6 === 0) grassTick(); if (gameFrame % 15 === 0) qTick(); if (gameFrame % 20 === 0) trTick(); if (fireHeld) input.fire = true; lanterns(dt); drs(dt); abilCd -= dt; const d = st.score - lastScore; lastScore = st.score; if (d > 0) addXP(d); if (gameFrame % 10 === 0) progHud(); }
+function progTick(dt) { warTick(dt); animalsTick(dt); sackTick(); if (gameFrame % 6 === 0) flowerTick(); dayTick(dt); deerTick(dt); craneTick(dt); ffTick(dt); chTick(dt); petalTick(dt); if (gameFrame % 2 === 0) birdTick(st.t); if (fireHeld && st.mode === 'walk' && !sailing) { holdT += dt; if (holdT >= .9 && gameFrame % 3 === 0) emit(st.x + (Math.random() - .5) * 1.4, st.y + 1 + Math.random() * 1.6, st.z + (Math.random() - .5) * 1.4, 0, 2, 0, .5, 1.8, 0); } orbTick(dt); bossTick(dt); samNinTick(dt); if (gameFrame % 6 === 0) grassTick(); if (gameFrame % 15 === 0) qTick(); if (gameFrame % 20 === 0) trTick(); if (fireHeld) input.fire = true; lanterns(dt); drs(dt); abilCd -= dt; const d = st.score - lastScore; lastScore = st.score; if (d > 0) addXP(d); if (gameFrame % 10 === 0) progHud(); }
 function ability() {
   if (LV < 5 || st.mode !== 'walk' || abilCd > 0) return; abilCd = 9; toast('🔥 عاصفة اللهب!');
   for (let k = 0; k < 4; k++) setTimeout(() => burst(st.x + (Math.random() - .5) * 10, st.y + 1, st.z + (Math.random() - .5) * 10, 40), k * 90);
