@@ -15,8 +15,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}
 #hud .top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;font-weight:700;text-shadow:0 2px 6px #000a;font-size:15px}
 #hud .pill{background:#1b0d3399;border:1px solid #ffb86c55;border-radius:20px;padding:4px 12px}
-#arrow{position:absolute;top:46px;left:50%;margin-left:-20px;width:40px;height:40px;font-size:30px;line-height:40px;text-align:center;color:#ffd36b;text-shadow:0 0 10px #ff8a00;transition:none}
-#dist{position:absolute;top:84px;width:100%;text-align:center;font-size:13px;opacity:.85;text-shadow:0 1px 4px #000}
+#arrow{position:absolute;top:calc(112px + env(safe-area-inset-top));left:50%;margin-left:-17px;width:34px;height:34px;font-size:24px;line-height:34px;text-align:center;color:#ffd36b;text-shadow:0 0 10px #ff8a00;transition:none}
+#dist{position:absolute;top:calc(148px + env(safe-area-inset-top));width:100%;text-align:center;font-size:13px;opacity:.85;text-shadow:0 1px 4px #000}
 #msg{position:absolute;top:30%;width:100%;text-align:center;font-size:26px;font-weight:800;color:#ffe2a0;text-shadow:0 0 18px #ff7a00;opacity:0;transition:opacity .4s}
 .btn::after{content:'';position:absolute;inset:-8px;border-radius:50%}
 .btn{position:absolute;pointer-events:auto;border-radius:50%;border:2px solid #ffc87a99;background:#3a1a5aaa;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;touch-action:none}
@@ -28,7 +28,7 @@ body.walk #bTalk{display:flex}
 body.walk #bDash{display:flex}
 #bShip{right:calc(110px + env(safe-area-inset-right));bottom:calc(176px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:13px;display:none;background:#1a4a6aaa}
 body.walk #bShip.on{display:flex}
-#quest{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);margin-top:34px;font-size:12px;background:#1b0d33aa;border-radius:12px;padding:2px 10px;pointer-events:none}
+#quest{position:absolute;top:calc(84px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;background:#1b0d33aa;border:1px solid #ffc87a44;border-radius:12px;padding:3px 12px;pointer-events:none}
 #bFire{right:calc(100px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:74px;height:74px;background:#c4457faa;border-color:#ffb2cf}
 .btn.on{background:#ff8a00cc}
 #zone{position:fixed;left:0;top:0;width:55%;height:100%;pointer-events:auto;touch-action:none;display:none}
@@ -49,7 +49,7 @@ body.photo #hud,body.photo .btn,body.photo #dlg,body.photo #hit,body.photo #zone
 <div id="zone"></div><div id="stick"><div id="knob"></div></div>
 <div id="hud">
  <div class="top"><span class="pill" id="sScore">النقاط 0</span><span class="pill" id="sRing">الحلقات 0/13</span><span class="pill" id="sFoe">اكتشافات 0/6</span></div>
- <div id="hpw" style="position:absolute;top:84px;left:12px;width:110px;height:10px;border:1px solid #fff6;border-radius:6px;overflow:hidden;display:none"><div id="hpb" style="height:100%;width:100%;background:linear-gradient(90deg,#ff6a7a,#ffb86c)"></div></div><div id="wanted" style="position:absolute;top:104px;width:100%;text-align:center;font-weight:800;color:#ffd0d0;text-shadow:0 0 8px #f00;display:none"></div><div id="arrow">▲</div><div id="dist"></div><div id="msg"></div>
+ <div id="hpw" style="position:absolute;top:calc(112px + env(safe-area-inset-top));left:12px;width:110px;height:10px;border:1px solid #fff6;border-radius:6px;overflow:hidden;display:none"><div id="hpb" style="height:100%;width:100%;background:linear-gradient(90deg,#ff6a7a,#ffb86c)"></div></div><div id="wanted" style="position:absolute;top:calc(134px + env(safe-area-inset-top));width:100%;text-align:center;font-weight:800;color:#ffd0d0;text-shadow:0 0 8px #f00;display:none"></div><div id="arrow">▲</div><div id="dist"></div><div id="msg"></div>
  <div class="btn" id="bQ" style="top:calc(46px + env(safe-area-inset-top));left:12px;width:58px;height:34px;border-radius:17px;font-size:12px">متوسط</div><div class="btn" id="bM" style="top:calc(46px + env(safe-area-inset-top));left:78px;width:44px;height:34px;border-radius:17px;font-size:16px">🔊</div><div class="btn" id="bLand">هبوط</div><div class="btn" id="bTalk">تكلم</div><div class="btn" id="bFire">بتلات<br>🌸</div><div class="btn" id="bShip">أبحر</div><div id="quest"></div><div class="btn" id="bBoost">اندفاع</div><div class="btn" id="bDash" style="right:calc(190px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px;background:#2a6ac4aa;border-color:#9ac8ff">مراوغة<br>💨</div>
 </div>
 <div id="hit" style="position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,#0000 40%,#d0102099)"></div><div id="dlg" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(560px,66%);background:#1b0d33ee;border:1px solid #ffc87a88;border-radius:14px;padding:8px 14px;display:none;pointer-events:none;font-size:15px;line-height:1.6"></div>
