@@ -1186,7 +1186,9 @@ function petalTick(dt) {
     const tr = new THREE.CylinderGeometry(.5 * k, .9 * k, 6 * k, 6).translate(x, h + 3 * k, z); parts.push([tr, 0x4a3226]);
     const br = new THREE.CylinderGeometry(.25 * k, .4 * k, 4 * k, 5); br.rotateZ(.7); br.translate(x + 1.4 * k, h + 6.4 * k, z); parts.push([br, 0x4a3226]);
     const br2 = new THREE.CylinderGeometry(.25 * k, .4 * k, 4 * k, 5); br2.rotateZ(-.7); br2.translate(x - 1.4 * k, h + 6.2 * k, z + .4); parts.push([br2, 0x4a3226]);
-    for (const [ox, oy, oz, rr, col] of [[0, 8.6, 0, 4.6, 0xf7b8cc], [-3.4, 7.4, 1, 3.4, 0xf2a4bd], [3.6, 7.6, -1, 3.6, 0xfbc8d6], [0, 10.6, 0, 3, 0xffd6e2], [-1.5, 7, -3, 3, 0xf4aec4]]) parts.push([new THREE.IcosahedronGeometry(rr * k, 1).translate(x + ox * k, h + oy * k, z + oz * k), col]); }
+    const TL = [[0, 8.6, 0, 4.6, 0xf09ab6], [-3.4, 7.4, 1, 3.4, 0xd4779a], [3.6, 7.6, -1, 3.6, 0xe488a4], [0, 10.6, 0, 3, 0xffdcea], [-1.5, 7, -3, 3, 0xc9668c], [2.2, 9.4, 2.4, 2.6, 0xffc2d6], [-2.6, 9.2, -2.2, 2.4, 0xe88ba8]];
+    const tk = .9 + R() * .2;
+    for (const [ox, oy, oz, rr, col] of TL) parts.push([new THREE.IcosahedronGeometry(rr * k, 1).translate(x + ox * k, h + oy * k, z + oz * k), new THREE.Color(col).multiplyScalar(tk).getHex()]); }
   const m = new THREE.Mesh(mergeCol(parts), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x2a1218 })); m.castShadow = quality !== 'low'; scene.add(m); window.__sak = m;
 }
 { // bamboo groves (one instanced mesh)
