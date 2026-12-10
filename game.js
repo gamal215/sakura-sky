@@ -182,7 +182,7 @@ for (const D of DIST) { const main = D.h === S, hf = D.h;
     if (main) { if (Math.abs(lx) < 46 && Math.abs(lz + 120) < 46) continue; if (Math.abs(lx + 4) < 26 && lz > -40 && lz < 130) continue; if (Math.abs(lx + 4 - riverX(lz + 4)) < 14) continue; }
     cells.push([D.x + lx + 4.5, D.z + lz + 4.5, lx + 4.5, lz + 4.5, hf, !!D.kg]);
   } }
-const roofCols = [0x4a566e, 0x55607a, 0x3f4a5e, 0x6a5a58, 0x4f6a6a], wallCols = [0xe9dfc9, 0xd8c7a6, 0xf2ead8, 0xb89a74, 0xcdbb98];
+const roofCols = [0x8a4b3a, 0xa8632f, 0x4f6a5e, 0x6a4a58, 0x3f5f78, 0x8f7a4a, 0x7a3f38, 0x54607a], wallCols = [0xe9dfc9, 0xd8c7a6, 0xf2ead8, 0xb89a74, 0xcdbb98];
 const NB = cells.length * 2;
 const bodies = new THREE.InstancedMesh(bodyGeo, bodyMat, NB), roofs = new THREE.InstancedMesh(roofGeo, roofMat, NB);
 const slabs = new THREE.InstancedMesh(bodyGeo, roofMat, NB), domeGeo = new THREE.SphereGeometry(.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -212,7 +212,7 @@ for (const [cx, cz, lx, lz, hf, kg] of cells) {
     else if (tower || type < .55) {
       const rh = tower ? 4 + R() * 2 : 2.2 + R() * 2.2, rs = tower ? 1.5 : 1.35;
       M.compose(V3.set(px, gy + h, pz), Q, Sc.set(ww * rs, rh, d * rs)); roofs.setMatrixAt(ri, M); pushPart(B, roofs, ri, M);
-      roofs.setColorAt(ri, cc.setHex(RC[Math.floor(R() * 5)]).multiplyScalar(.8 + R() * .4)); ri++;
+      roofs.setColorAt(ri, cc.setHex(RC[Math.floor(R() * RC.length)]).multiplyScalar(.82 + R() * .32)); ri++;
       if (tower) { M.compose(V3.set(px, gy + h + rh, pz), Q, Sc.set(.5, 3, .5)); fin.setMatrixAt(fi, M); pushPart(B, fin, fi, M); fi++; }
     } else if (type < .78) {
       M.compose(V3.set(px, gy + h, pz), Q, Sc.set(ww * 1.12, .7, d * 1.12)); slabs.setMatrixAt(si, M); pushPart(B, slabs, si, M);
@@ -221,7 +221,7 @@ for (const [cx, cz, lx, lz, hf, kg] of cells) {
       M.compose(V3.set(px, gy + h, pz), Q, Sc.set(ww * .85, h * .55, d * .85)); slabs.setMatrixAt(si, M); pushPart(B, slabs, si, M);
       slabs.setColorAt(si, cc.setHex(WC[Math.floor(R() * 5)])); si++;
       const rh2 = 2.4 + R() * 1.6; M.compose(V3.set(px, gy + h * 1.55, pz), Q, Sc.set(ww * 1.2, rh2, d * 1.2)); roofs.setMatrixAt(ri, M); pushPart(B, roofs, ri, M);
-      roofs.setColorAt(ri, cc.setHex(RC[Math.floor(R() * 5)])); ri++;
+      roofs.setColorAt(ri, cc.setHex(RC[Math.floor(R() * RC.length)])); ri++;
     }
   }
 }
