@@ -139,6 +139,34 @@ for (const [fn, len] of [[roadA, ROAD_A_LEN], [roadB, 900], [roadC, 1500]]) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x8a6a55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; scene.add(m);
 }
+// paved avenues (the two widened main streets)
+{
+  const strip = (axis, a, b, t0, t1, seg, dy, hex, jit) => {
+    const v = [], c = [], idx = [];
+    for (let i = 0; i <= seg; i++) {
+      const t = lerp(t0, t1, i / seg);
+      for (const s2 of [a, b]) {
+        const x = axis === 0 ? t : s2, z = axis === 0 ? s2 : t;
+        v.push(x, height(x, z) + dy, z);
+        const k = 1 - jit * .5 + R() * jit; c.push(k, k, k);
+      }
+      if (i < seg) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: hex, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide }));
+    m.receiveShadow = true; scene.add(m);
+  };
+  const Z0 = -S - 14, Z1 = S + 14;
+  strip(1, .7, 17.3, Z0, Z1, 130, .12, 0x8a8378, .20);
+  strip(0, -8.3, 8.3, Z0, Z1, 130, .16, 0x8a8378, .20);
+  strip(1, .7, 2.1, Z0, Z1, 130, .52, 0x5f5952, .14);
+  strip(1, 15.9, 17.3, Z0, Z1, 130, .52, 0x5f5952, .14);
+  strip(0, -8.3, -6.9, Z0, Z1, 130, .56, 0x5f5952, .14);
+  strip(0, 6.9, 8.3, Z0, Z1, 130, .56, 0x5f5952, .14);
+}
 // river
 {
   const pts = [], seg = 40; const g = new THREE.BufferGeometry(); const v = [], idx = [];
@@ -473,7 +501,7 @@ qGeo.setAttribute('aSize', new THREE.BufferAttribute(qSize, 1));
 qGeo.setAttribute('aAng', new THREE.BufferAttribute(qAng, 1));
 const petalMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uScale: { value: 400 }, uPetal: { value: petalTex } },
-  vertexShader: `attribute float aAge;attribute float aSize;attribute float aAng;varying float vA;varying float vAng;varying float vF;uniform float uScale;void main(){vA=aAge;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,1.);vF=mix(.40,1.,smoothstep(3.,22.,d));gl_PointSize=min(aSize*(1.-aAge*.4)*uScale/d,44.);}`,
+  vertexShader: `attribute float aAge;attribute float aSize;attribute float aAng;varying float vA;varying float vAng;varying float vF;uniform float uScale;void main(){vA=aAge;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,1.);vF=mix(.16,1.,smoothstep(4.,26.,d));gl_PointSize=min(aSize*(1.-aAge*.4)*uScale/d,44.);}`,
   fragmentShader: `uniform sampler2D uPetal;varying float vA;varying float vAng;varying float vF;void main(){vec2 p=gl_PointCoord-.5;float ca=cos(vAng),sa=sin(vAng);vec2 uv=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca)+.5;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)discard;vec4 tx=texture2D(uPetal,uv);if(tx.a<.06)discard;gl_FragColor=vec4(tx.rgb,tx.a*(1.-vA*vA)*vF);}`
 });
 const petalPts = new THREE.Points(qGeo, petalMat); petalPts.frustumCulled = false; petalPts.renderOrder = 6; scene.add(petalPts); pmU = petalMat; pmU.uniforms.uScale.value = innerHeight * scale * .25;
@@ -1526,7 +1554,7 @@ function update(dt) {
   // flames under feet
   fireAcc += st.mode === 'fly' ? dt * (70 + st.boost * 60) : 0; while (fireAcc > 1) { fireAcc--; const a = Math.random() * 6.28, r = .5 + Math.random() * .7; tmp.set(Math.cos(a) * r, -1.3 + Math.random() * 1.8, Math.sin(a) * r + .1).applyEuler(hero.rotation).multiplyScalar(1.05); emit(st.x + tmp.x, st.y + tmp.y, st.z + tmp.z, -fwd.x * (4 + st.speed * .12) + (Math.random() - .5) * 1.5, 1.5 + Math.random() * 2.5, -fwd.z * (4 + st.speed * .12) + (Math.random() - .5) * 1.5, .7 + Math.random() * .7, 2.2 + Math.random() * 1.6, 0); }
   // ambient embers
-  for (let q = 0; q < 2; q++) if (st.mode === 'fly' || q === 0) emit(st.x + (Math.random() - .5) * 140 + fwd.x * 60, st.y + (Math.random() - .5) * 60 + 10, st.z + (Math.random() - .5) * 140 + fwd.z * 60, (Math.random() - .5) * 3, -.5 - Math.random(), (Math.random() - .5) * 3, 5 + Math.random() * 3, 1.3 + Math.random() * 1.2, 1);
+  for (let q = 0; q < 2; q++) if (st.mode === 'fly' || q === 0) { const ra = Math.random() * 6.283, rr = 24 + Math.random() * 66; emit(st.x + Math.cos(ra) * rr + fwd.x * 34, st.y + (Math.random() - .5) * 60 + 10, st.z + Math.sin(ra) * rr + fwd.z * 34, (Math.random() - .5) * 3, -.5 - Math.random(), (Math.random() - .5) * 3, 5 + Math.random() * 3, 1.3 + Math.random() * 1.2, 1); }
   // city fires
   for (let i = 0; i < fires.length; i++) if (Math.random() < .5 * dt * 60 * .35) { const f = fires[i]; emit(f[0] + (Math.random() - .5) * 2, f[1], f[2] + (Math.random() - .5) * 2, (Math.random() - .5) * 2, 6 + Math.random() * 6, (Math.random() - .5) * 2, 1.4 + Math.random(), 4 + Math.random() * 5); }
   gameTick(dt);
