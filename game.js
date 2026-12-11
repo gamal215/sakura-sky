@@ -942,7 +942,7 @@ function setMode(m) {
   if (m === 'walk' && height(st.x, st.z) < -1.1) { toast('مفيش أرض تحتك، اهبط على الشاطئ'); return; }
   if (m === 'fly') sailing = false;
   if (m === st.mode) return; st.mode = m; document.body.classList.toggle('walk', m === 'walk');
-  hero.scale.setScalar(m === 'walk' ? .5 : 1.05); if (m === 'walk') { st.y = height(st.x, st.z); st.pitch = 0; st.roll = 0; st.speed = 0; lean.rotation.x = -.05; $('bLand').textContent = 'تحليق'; $('bFire').textContent = 'اضرب'; toast('هبطت. امشي وكلّم الناس'); }
+  hero.scale.setScalar(m === 'walk' ? .5 : 1.05); if (m === 'walk') { st.y = height(st.x, st.z); st.pitch = 0; st.roll = 0; st.speed = 0; lean.rotation.x = -.05; fwd.set(-Math.sin(st.yaw), 0, -Math.cos(st.yaw)); camSnap = true; if (Math.abs(camera.fov - 60) > .05) { camera.fov = 60; camera.updateProjectionMatrix(); } $('bLand').textContent = 'تحليق'; $('bFire').textContent = 'اضرب'; toast('هبطت. امشي وكلّم الناس'); }
   else { st.y += 8; st.pitch = .3; st.speed = 30; lean.rotation.x = -.2; $('bLand').textContent = 'هبوط'; $('bFire').textContent = 'بتلات'; $('dlg').style.display = 'none'; }
 }
 function walkMove(ix, iy, boost, dt) {
@@ -961,8 +961,9 @@ function walkMove(ix, iy, boost, dt) {
   hero.position.set(st.x, st.y + Math.abs(Math.sin(st.t * 11)) * .1 * Math.min(1, st.speed / 4) + 1.2, st.z); hero.rotation.set(0, st.yaw, 0);
   if (attackT > 0) { attackT -= dt; lean.rotation.y = lerp(-1.1, 1.1, 1 - attackT / .3); if (attackT <= 0) lean.rotation.y = 0; }
 }
+let camSnap = false;
 function walkCamera(dt) {
-  camPos.set(st.x - fwd.x * 8.4, st.y + 4.3, st.z - fwd.z * 8.4); { const f = camClear(camPos.x, camPos.z, 1.6); if (f < 1) { camPos.x = st.x + (camPos.x - st.x) * f; camPos.z = st.z + (camPos.z - st.z) * f; camPos.y = st.y + 4.3 + (1 - f) * 2; } } camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
+  camPos.set(st.x - fwd.x * 8.4, st.y + 4.3, st.z - fwd.z * 8.4); { const f = camClear(camPos.x, camPos.z, 1.6); if (f < 1) { camPos.x = st.x + (camPos.x - st.x) * f; camPos.z = st.z + (camPos.z - st.z) * f; camPos.y = st.y + 4.3 + (1 - f) * 2; } } if (camSnap) { camera.position.copy(camPos); camSnap = false; } else camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
   const cg = Math.max(height(camera.position.x, camera.position.z), SEA_Y) + 2; if (camera.position.y < cg) camera.position.y = cg;
   camera.up.set(0, 1, 0); camLook.set(st.x + fwd.x * 6.5, st.y + 1.9, st.z + fwd.z * 6.5); camera.lookAt(camLook);
   if (Math.abs(camera.fov - 60) > .05) { camera.fov = lerp(camera.fov, 60, .1); camera.updateProjectionMatrix(); }
@@ -1284,7 +1285,8 @@ function petalTick(dt) {
     const fy = ((s.y - ptT * s.v * .05) % 1 + 1) % 1, fx = ((s.x + ptT * .018) % 1 + 1) % 1;
     const x = W2 * (fx + Math.round((st.x / W2) - fx)) + Math.sin(ptT * .8 + s.p) * 1.8, z = W2 * (s.z + Math.round((st.z / W2) - s.z)) + Math.cos(ptT * .6 + s.p) * 1.8;
     const gy = Math.max(height(x, z), 0); const y = gy + 1.2 + fy * H2;
-    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 1.6 + s.r, ptT * 1.1 + s.p, s.r + Math.sin(ptT + s.p) * .5); ptO.scale.setScalar(s.sc); ptO.updateMatrix(); pnM.setMatrixAt(i, ptO.matrix); }
+    const dxc = x - camera.position.x, dyc = y - camera.position.y, dzc = z - camera.position.z; const near = dxc * dxc + dyc * dyc + dzc * dzc < 20;
+    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 1.6 + s.r, ptT * 1.1 + s.p, s.r + Math.sin(ptT + s.p) * .5); ptO.scale.setScalar(near ? 0 : s.sc); ptO.updateMatrix(); pnM.setMatrixAt(i, ptO.matrix); }
   pnM.instanceMatrix.needsUpdate = true;
 }
 { // hero sakura trees around dojo, village and the castle approach
