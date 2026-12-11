@@ -413,21 +413,34 @@ function setQuality(q) {
 }
 
 // ---------- particles (fire / embers) ----------
-const pK = new Float32Array(1800); const PN = 1800; const pPos = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3), pAge = new Float32Array(PN).fill(1), pLife = new Float32Array(PN).fill(1), pSize = new Float32Array(PN), pA = new Float32Array(PN).fill(1);
+const pK = new Float32Array(1800); const PN = 1800; const pPos = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3), pAge = new Float32Array(PN).fill(1), pLife = new Float32Array(PN).fill(1), pSize = new Float32Array(PN), pA = new Float32Array(PN).fill(1), pAng = new Float32Array(PN);
 const pGeo = new THREE.BufferGeometry();
-pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('aAge', new THREE.BufferAttribute(pA, 1)); pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1)); pGeo.setAttribute('aKind', new THREE.BufferAttribute(pK, 1));
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('aAge', new THREE.BufferAttribute(pA, 1)); pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1)); pGeo.setAttribute('aKind', new THREE.BufferAttribute(pK, 1)); pGeo.setAttribute('aAng', new THREE.BufferAttribute(pAng, 1));
 partMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uScale: { value: 400 } },
-  vertexShader: `attribute float aAge;attribute float aSize;attribute float aKind;varying float vK;varying float vA;uniform float uScale;void main(){vA=aAge;vK=aKind;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(1.-aAge*.45)*uScale/max(-mv.z,1.);}`,
-  fragmentShader: `varying float vA;varying float vK;void main(){vec2 p=gl_PointCoord-.5;float r=length(p)*2.;if(r>1.)discard;float s=pow(1.-r,1.6);
+  vertexShader: `attribute float aAge;attribute float aSize;attribute float aKind;attribute float aAng;varying float vK;varying float vA;varying float vAng;uniform float uScale;void main(){vA=aAge;vK=aKind;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(1.-aAge*.45)*uScale/max(-mv.z,1.);}`,
+  fragmentShader: `varying float vA;varying float vK;varying float vAng;void main(){vec2 p=gl_PointCoord-.5;
+  if(vK>.5&&vK<1.5){
+    float ca=cos(vAng),sa=sin(vAng);
+    vec2 q=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca);q.y*=1.34;
+    float rr=length(q)*2.;float aa=atan(q.y,q.x);
+    float edge=.56+.40*cos(aa);
+    if(rr>edge)discard;
+    float t=clamp(rr/edge,0.,1.);
+    float body=smoothstep(1.,.86,t);
+    float core=smoothstep(.66,0.,t);
+    vec3 pc=mix(vec3(1.,.46,.66),vec3(1.,.80,.90),core*.75);
+    float al=body*(1.-vA*vA);
+    gl_FragColor=vec4(pc*(.52+core*.42),al*.66);return;
+  }
+  float r=length(p)*2.;if(r>1.)discard;float s=pow(1.-r,1.6);
   vec3 c=mix(vec3(1.,.95,.55),vec3(1.,.42,.06),smoothstep(0.,.3,vA));c=mix(c,vec3(.55,.06,.03),smoothstep(.3,.9,vA));
   if(vK>1.5){gl_FragColor=vec4(vec3(.95,.72,.5)*s*.5,s*.45*(1.-vA));return;}
-  if(vK>.5){vec3 pc=mix(vec3(1.,.55,.74),vec3(1.,.8,.86),vA);gl_FragColor=vec4(pc*s*.85,s*.9*(1.-vA*vA));return;}
   gl_FragColor=vec4(c*(1.6-vA)*s,s*(1.-vA)*(1.-vA));}`
 });
 const points = new THREE.Points(pGeo, partMat); points.frustumCulled = false; points.renderOrder = 5; scene.add(points);
 let pHead = 0;
-function emit(x, y, z, vx, vy, vz, life, size, kind = 0) { pK[pHead] = kind; const i = pHead; pHead = (pHead + 1) % PN; pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pVel[i * 3] = vx; pVel[i * 3 + 1] = vy; pVel[i * 3 + 2] = vz; pAge[i] = 0; pLife[i] = life; pSize[i] = size; }
+function emit(x, y, z, vx, vy, vz, life, size, kind = 0) { pK[pHead] = kind; const i = pHead; pAng[i] = Math.random() * 6.283; pHead = (pHead + 1) % PN; pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pVel[i * 3] = vx; pVel[i * 3 + 1] = vy; pVel[i * 3 + 2] = vz; pAge[i] = 0; pLife[i] = life; pSize[i] = size; }
 function stepParticles(dt) {
   for (let i = 0; i < PN; i++) {
     if (pAge[i] >= 1) { pA[i] = 1; pSize[i] = 0; continue; }
@@ -603,7 +616,7 @@ const fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), camPos = new THREE.V
 let fpsAcc = 0, fpsN = 0, last = performance.now(), fireTimer = 0, fireAcc = 0;
 const HJ = [293.66, 329.63, 349.23, 440, 466.16, 587.33, 659.25, 698.46, 880, 932.33];
 function petalGust() {
-  for (let i = 0; i < 150; i++) { const a = Math.random() * 6.28, sp = 5 + Math.random() * 14; emit(st.x + Math.cos(a) * 2, st.y + (Math.random() - .3) * 3, st.z + Math.sin(a) * 2, Math.cos(a) * sp + fwd.x * st.speed * .6, (Math.random() - .2) * 8, Math.sin(a) * sp + fwd.z * st.speed * .6, 2.5 + Math.random() * 2.5, 1.6 + Math.random() * 2.4, 1); }
+  for (let i = 0; i < 120; i++) { const a = Math.random() * 6.28, sp = 5 + Math.random() * 14; emit(st.x + Math.cos(a) * 2, st.y + (Math.random() - .3) * 3, st.z + Math.sin(a) * 2, Math.cos(a) * sp + fwd.x * st.speed * .6, (Math.random() - .2) * 8, Math.sin(a) * sp + fwd.z * st.speed * .6, 2.5 + Math.random() * 2.5, 1.1 + Math.random() * 1.5, 1); }
   st.score += 5; if (AC) [0, 2, 4, 6].forEach((k, i) => setTimeout(() => sfx(HJ[k + 3], HJ[k + 3] * .998, 1.6, .1, 'sine'), i * 120)); toast('نسمة بتلات 🌸');
 }
 function fireBall() {
