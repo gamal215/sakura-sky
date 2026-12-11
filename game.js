@@ -182,6 +182,11 @@ for (const D of DIST) { const main = D.h === S, hf = D.h;
     if (main) { if (Math.abs(lx) < 46 && Math.abs(lz + 120) < 46) continue; if (Math.abs(lx + 4) < 26 && lz > -40 && lz < 130) continue; if (Math.abs(lx + 4 - riverX(lz + 4)) < 14) continue; }
     cells.push([D.x + lx + 4.5, D.z + lz + 4.5, lx + 4.5, lz + 4.5, hf, !!D.kg]);
   } }
+const roofFam = [
+  [0x8a4b3a, 0x9a5a34, 0x7a3f38, 0x8d6242],
+  [0x4f6a5e, 0x3f5f78, 0x54607a, 0x5b6e68],
+  [0x6a4a58, 0x8f7a4a, 0x7c5a48, 0x6b5560]
+];
 const roofCols = [0x8a4b3a, 0xa8632f, 0x4f6a5e, 0x6a4a58, 0x3f5f78, 0x8f7a4a, 0x7a3f38, 0x54607a], wallCols = [0xe9dfc9, 0xd8c7a6, 0xf2ead8, 0xb89a74, 0xcdbb98];
 const NB = cells.length * 2;
 const bodies = new THREE.InstancedMesh(bodyGeo, bodyMat, NB), roofs = new THREE.InstancedMesh(roofGeo, roofMat, NB);
@@ -193,6 +198,8 @@ const domeCols = [0x3fa6a0, 0xd8b04a, 0x6a7ad0];
 const winPos = [], OBST = [];
 for (const [cx, cz, lx, lz, hf, kg] of cells) {
   const WC = kg ? wallK : wallCols, RC = kg ? roofK : roofCols;
+  const fam = kg ? null : roofFam[Math.floor(R() * roofFam.length)];
+  const pickRoof = () => fam ? fam[Math.floor(R() * fam.length)] : RC[Math.floor(R() * RC.length)];
   const n = R() < .55 ? 2 : 1;
   const central = 1 - clamp(Math.hypot(lx, lz) / (hf * 1.15), 0, 1);
   for (let k = 0; k < n; k++) {
@@ -212,16 +219,16 @@ for (const [cx, cz, lx, lz, hf, kg] of cells) {
     else if (tower || type < .55) {
       const rh = tower ? 4 + R() * 2 : 2.2 + R() * 2.2, rs = tower ? 1.5 : 1.35;
       M.compose(V3.set(px, gy + h, pz), Q, Sc.set(ww * rs, rh, d * rs)); roofs.setMatrixAt(ri, M); pushPart(B, roofs, ri, M);
-      roofs.setColorAt(ri, cc.setHex(RC[Math.floor(R() * RC.length)]).multiplyScalar(.82 + R() * .32)); ri++;
+      roofs.setColorAt(ri, cc.setHex(pickRoof()).multiplyScalar(.92 + R() * .14)); ri++;
       if (tower) { M.compose(V3.set(px, gy + h + rh, pz), Q, Sc.set(.5, 3, .5)); fin.setMatrixAt(fi, M); pushPart(B, fin, fi, M); fi++; }
     } else if (type < .78) {
       M.compose(V3.set(px, gy + h, pz), Q, Sc.set(ww * 1.12, .7, d * 1.12)); slabs.setMatrixAt(si, M); pushPart(B, slabs, si, M);
-      slabs.setColorAt(si, cc.setHex(RC[Math.floor(R() * 5)]).multiplyScalar(.9)); si++;
+      slabs.setColorAt(si, cc.setHex(pickRoof()).multiplyScalar(.94)); si++;
     } else {
       M.compose(V3.set(px, gy + h, pz), Q, Sc.set(ww * .85, h * .55, d * .85)); slabs.setMatrixAt(si, M); pushPart(B, slabs, si, M);
       slabs.setColorAt(si, cc.setHex(WC[Math.floor(R() * 5)])); si++;
       const rh2 = 2.4 + R() * 1.6; M.compose(V3.set(px, gy + h * 1.55, pz), Q, Sc.set(ww * 1.2, rh2, d * 1.2)); roofs.setMatrixAt(ri, M); pushPart(B, roofs, ri, M);
-      roofs.setColorAt(ri, cc.setHex(RC[Math.floor(R() * RC.length)])); ri++;
+      roofs.setColorAt(ri, cc.setHex(pickRoof())); ri++;
     }
   }
 }
@@ -416,37 +423,77 @@ function setQuality(q) {
 const pK = new Float32Array(1800); const PN = 1800; const pPos = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3), pAge = new Float32Array(PN).fill(1), pLife = new Float32Array(PN).fill(1), pSize = new Float32Array(PN), pA = new Float32Array(PN).fill(1), pAng = new Float32Array(PN);
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('aAge', new THREE.BufferAttribute(pA, 1)); pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSize, 1)); pGeo.setAttribute('aKind', new THREE.BufferAttribute(pK, 1)); pGeo.setAttribute('aAng', new THREE.BufferAttribute(pAng, 1));
+const petalTex = (() => {
+  const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'), cx = S * .5;
+  const petal = () => {
+    g.beginPath();
+    g.moveTo(cx, S * .10);
+    g.bezierCurveTo(S * .74, S * .13, S * .80, S * .52, S * .64, S * .84);
+    g.quadraticCurveTo(cx, S * .97, S * .36, S * .84);
+    g.bezierCurveTo(S * .20, S * .52, S * .26, S * .13, cx, S * .10);
+    g.closePath();
+  };
+  petal();
+  const grd = g.createRadialGradient(cx, S * .46, S * .04, cx, S * .46, S * .52);
+  grd.addColorStop(0, '#fff2f7'); grd.addColorStop(.55, '#ffc2d6'); grd.addColorStop(1, '#ee7ba3');
+  g.fillStyle = grd; g.fill();
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath(); g.moveTo(cx - S * .13, S * .03); g.quadraticCurveTo(cx, S * .26, cx + S * .13, S * .03); g.closePath(); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  g.save(); petal(); g.clip();
+  g.strokeStyle = 'rgba(196,58,102,.34)'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(cx, S * .24); g.quadraticCurveTo(cx + S * .04, S * .58, cx, S * .90); g.stroke();
+  g.beginPath(); g.moveTo(cx, S * .24); g.quadraticCurveTo(cx - S * .12, S * .55, cx - S * .06, S * .86); g.stroke();
+  g.restore();
+  petal();
+  g.strokeStyle = 'rgba(214,96,136,.55)'; g.lineWidth = 1.6; g.stroke();
+  const t = new THREE.CanvasTexture(cv);
+  t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+  return t;
+})();
 partMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uScale: { value: 400 } },
   vertexShader: `attribute float aAge;attribute float aSize;attribute float aKind;attribute float aAng;varying float vK;varying float vA;varying float vAng;uniform float uScale;void main(){vA=aAge;vK=aKind;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(1.-aAge*.45)*uScale/max(-mv.z,1.);}`,
   fragmentShader: `varying float vA;varying float vK;varying float vAng;void main(){vec2 p=gl_PointCoord-.5;
-  if(vK>.5&&vK<1.5){
-    float ca=cos(vAng),sa=sin(vAng);
-    vec2 q=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca);q.y*=1.34;
-    float rr=length(q)*2.;float aa=atan(q.y,q.x);
-    float edge=.56+.40*cos(aa);
-    if(rr>edge)discard;
-    float t=clamp(rr/edge,0.,1.);
-    float body=smoothstep(1.,.86,t);
-    float core=smoothstep(.66,0.,t);
-    vec3 pc=mix(vec3(1.,.46,.66),vec3(1.,.80,.90),core*.75);
-    float al=body*(1.-vA*vA);
-    gl_FragColor=vec4(pc*(.52+core*.42),al*.66);return;
-  }
   float r=length(p)*2.;if(r>1.)discard;float s=pow(1.-r,1.6);
   vec3 c=mix(vec3(1.,.95,.55),vec3(1.,.42,.06),smoothstep(0.,.3,vA));c=mix(c,vec3(.55,.06,.03),smoothstep(.3,.9,vA));
   if(vK>1.5){gl_FragColor=vec4(vec3(.95,.72,.5)*s*.5,s*.45*(1.-vA));return;}
   gl_FragColor=vec4(c*(1.6-vA)*s,s*(1.-vA)*(1.-vA));}`
 });
 const points = new THREE.Points(pGeo, partMat); points.frustumCulled = false; points.renderOrder = 5; scene.add(points);
+// petals: own buffer + normal blending so the sprite keeps its colour instead of glowing white
+const QN = 760;
+const qPos = new Float32Array(QN * 3), qVel = new Float32Array(QN * 3), qAge = new Float32Array(QN).fill(1), qLife = new Float32Array(QN).fill(1), qSize = new Float32Array(QN), qA = new Float32Array(QN).fill(1), qAng = new Float32Array(QN);
+const qGeo = new THREE.BufferGeometry();
+qGeo.setAttribute('position', new THREE.BufferAttribute(qPos, 3));
+qGeo.setAttribute('aAge', new THREE.BufferAttribute(qA, 1));
+qGeo.setAttribute('aSize', new THREE.BufferAttribute(qSize, 1));
+qGeo.setAttribute('aAng', new THREE.BufferAttribute(qAng, 1));
+const petalMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uScale: { value: 400 }, uPetal: { value: petalTex } },
+  vertexShader: `attribute float aAge;attribute float aSize;attribute float aAng;varying float vA;varying float vAng;uniform float uScale;void main(){vA=aAge;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(1.-aAge*.4)*uScale/max(-mv.z,1.);}`,
+  fragmentShader: `uniform sampler2D uPetal;varying float vA;varying float vAng;void main(){vec2 p=gl_PointCoord-.5;float ca=cos(vAng),sa=sin(vAng);vec2 uv=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca)+.5;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)discard;vec4 tx=texture2D(uPetal,uv);if(tx.a<.06)discard;gl_FragColor=vec4(tx.rgb,tx.a*(1.-vA*vA));}`
+});
+const petalPts = new THREE.Points(qGeo, petalMat); petalPts.frustumCulled = false; petalPts.renderOrder = 6; scene.add(petalPts);
+let qHead = 0;
 let pHead = 0;
-function emit(x, y, z, vx, vy, vz, life, size, kind = 0) { pK[pHead] = kind; const i = pHead; pAng[i] = Math.random() * 6.283; pHead = (pHead + 1) % PN; pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pVel[i * 3] = vx; pVel[i * 3 + 1] = vy; pVel[i * 3 + 2] = vz; pAge[i] = 0; pLife[i] = life; pSize[i] = size; }
+function emit(x, y, z, vx, vy, vz, life, size, kind = 0) {
+  if (kind === 1) { const j = qHead; qHead = (qHead + 1) % QN; qPos[j * 3] = x; qPos[j * 3 + 1] = y; qPos[j * 3 + 2] = z; qVel[j * 3] = vx; qVel[j * 3 + 1] = vy; qVel[j * 3 + 2] = vz; qAge[j] = 0; qLife[j] = life; qSize[j] = size; qAng[j] = Math.random() * 6.283; return; }
+  pK[pHead] = kind; const i = pHead; pAng[i] = Math.random() * 6.283; pHead = (pHead + 1) % PN; pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pVel[i * 3] = vx; pVel[i * 3 + 1] = vy; pVel[i * 3 + 2] = vz; pAge[i] = 0; pLife[i] = life; pSize[i] = size; }
 function stepParticles(dt) {
   for (let i = 0; i < PN; i++) {
     if (pAge[i] >= 1) { pA[i] = 1; pSize[i] = 0; continue; }
     pAge[i] += dt / pLife[i]; pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt; if (pK[i] > .5) { pVel[i * 3 + 1] -= 2.2 * dt; pVel[i * 3] += Math.sin(st.t * 2.3 + i * 1.7) * 2.5 * dt; pVel[i * 3 + 2] += Math.cos(st.t * 1.9 + i) * 2.5 * dt; } else pVel[i * 3 + 1] += 5 * dt; pA[i] = Math.min(pAge[i], 1);
   }
   pGeo.attributes.position.needsUpdate = pGeo.attributes.aAge.needsUpdate = pGeo.attributes.aSize.needsUpdate = pGeo.attributes.aKind.needsUpdate = true;
+  for (let i = 0; i < QN; i++) {
+    if (qAge[i] >= 1) { qA[i] = 1; qSize[i] = 0; continue; }
+    qAge[i] += dt / qLife[i]; qPos[i * 3] += qVel[i * 3] * dt; qPos[i * 3 + 1] += qVel[i * 3 + 1] * dt; qPos[i * 3 + 2] += qVel[i * 3 + 2] * dt;
+    qVel[i * 3 + 1] -= 2.2 * dt; qVel[i * 3] += Math.sin(st.t * 2.3 + i * 1.7) * 2.5 * dt; qVel[i * 3 + 2] += Math.cos(st.t * 1.9 + i) * 2.5 * dt;
+    qA[i] = Math.min(qAge[i], 1);
+  }
+  qGeo.attributes.position.needsUpdate = qGeo.attributes.aAge.needsUpdate = qGeo.attributes.aSize.needsUpdate = true;
 }
 // city fires
 const fires = []; for (let i = 0; i < 26; i++) { const x = (R() - .5) * 340, z = (R() - .5) * 340; fires.push([x, height(x, z) + 6 + R() * 6, z]); }
@@ -616,7 +663,7 @@ const fwd = new THREE.Vector3(), tmp = new THREE.Vector3(), camPos = new THREE.V
 let fpsAcc = 0, fpsN = 0, last = performance.now(), fireTimer = 0, fireAcc = 0;
 const HJ = [293.66, 329.63, 349.23, 440, 466.16, 587.33, 659.25, 698.46, 880, 932.33];
 function petalGust() {
-  for (let i = 0; i < 120; i++) { const a = Math.random() * 6.28, sp = 5 + Math.random() * 14; emit(st.x + Math.cos(a) * 2, st.y + (Math.random() - .3) * 3, st.z + Math.sin(a) * 2, Math.cos(a) * sp + fwd.x * st.speed * .6, (Math.random() - .2) * 8, Math.sin(a) * sp + fwd.z * st.speed * .6, 2.5 + Math.random() * 2.5, 1.1 + Math.random() * 1.5, 1); }
+  for (let i = 0; i < 120; i++) { const a = Math.random() * 6.28, sp = 5 + Math.random() * 14; emit(st.x + Math.cos(a) * 2, st.y + (Math.random() - .3) * 3, st.z + Math.sin(a) * 2, Math.cos(a) * sp + fwd.x * st.speed * .6, (Math.random() - .2) * 8, Math.sin(a) * sp + fwd.z * st.speed * .6, 2.5 + Math.random() * 2.5, 1.0 + Math.random() * 1.2, 1); }
   st.score += 5; if (AC) [0, 2, 4, 6].forEach((k, i) => setTimeout(() => sfx(HJ[k + 3], HJ[k + 3] * .998, 1.6, .1, 'sine'), i * 120)); toast('نسمة بتلات 🌸');
 }
 function fireBall() {
