@@ -156,14 +156,15 @@ for (const [fn, len] of [[roadA, ROAD_A_LEN], [roadB, 900], [roadC, 1500]]) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
     g.setIndex(idx); g.computeVertexNormals();
+    if (g.attributes.normal.getY(0) < 0) { const ia = g.index.array; for (let i = 0; i < ia.length; i += 3) { const t3 = ia[i + 1]; ia[i + 1] = ia[i + 2]; ia[i + 2] = t3; } g.index.needsUpdate = true; g.computeVertexNormals(); }
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: hex, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide }));
     m.receiveShadow = true; scene.add(m);
   };
-  const Z0 = -S - 14, Z1 = S + 14;
-  strip(1, .7, 17.3, Z0, Z1, 130, .12, 0x8a8378, .20);
+  const Z0 = -S - 14, Z1 = S + 30;
+  strip(1, -8.3, 8.3, Z0, Z1, 130, .12, 0x8a8378, .20);
   strip(0, -8.3, 8.3, Z0, Z1, 130, .16, 0x8a8378, .20);
-  strip(1, .7, 2.1, Z0, Z1, 130, .52, 0x5f5952, .14);
-  strip(1, 15.9, 17.3, Z0, Z1, 130, .52, 0x5f5952, .14);
+  strip(1, -8.3, -6.9, Z0, Z1, 130, .52, 0x5f5952, .14);
+  strip(1, 6.9, 8.3, Z0, Z1, 130, .52, 0x5f5952, .14);
   strip(0, -8.3, -6.9, Z0, Z1, 130, .56, 0x5f5952, .14);
   strip(0, 6.9, 8.3, Z0, Z1, 130, .56, 0x5f5952, .14);
 }
@@ -206,7 +207,7 @@ function pushPart(B, mesh, idx, m) { B.parts.push([mesh, idx, m.clone()]); }
 for (const D of DIST) { const main = D.h === S, hf = D.h;
   for (let lx = -hf; lx < hf; lx += 9) for (let lz = -hf; lz < hf; lz += 9) {
     const ci = Math.round(lx / 9), cj = Math.round(lz / 9);
-    if (ci % 6 === 0 || cj % 6 === 0 || ci === 1 || cj === -1) continue;
+    if (ci % 6 === 0 || cj % 6 === 0 || ci === -1 || cj === -1) continue;
     if (D.kg && Math.abs(lx) < 40 && Math.abs(lz) < 40) continue;
     if (main) { if (Math.abs(lx) < 46 && Math.abs(lz + 120) < 46) continue; if (Math.abs(lx + 4) < 26 && lz > -40 && lz < 130) continue; if (Math.abs(lx + 4 - riverX(lz + 4)) < 14) continue; }
     cells.push([D.x + lx + 4.5, D.z + lz + 4.5, lx + 4.5, lz + 4.5, hf, !!D.kg]);
@@ -308,8 +309,8 @@ function walls(cx, cz, S, gate) {
   const wm = new THREE.MeshLambertMaterial({ color: 0x9a98a8 }), rm = new THREE.MeshLambertMaterial({ color: 0x3e4660 });
   const mk = (x, z, sx, sz) => { const gy = height(x, z); const m = new THREE.Mesh(bodyGeo, wm); m.scale.set(sx, 13, sz); m.position.set(x, gy, z); m.castShadow = m.receiveShadow = true; scene.add(m); };
   const L = S * 2 + 14;
-  { const t = 3.2; OBST.push([cx, cz - S - 5, L / 2, t], [cx - S - 5, cz, t, L / 2], [cx + S + 5, cz, t, L / 2]); OBST.push([cx, cz + S + 5, (L - (gate ? 50 : 0)) / 2, t]); }
-  mk(cx, cz - S - 5, L, 5); mk(cx, cz + S + 5, L - (gate ? 50 : 0), 5); mk(cx - S - 5, cz, 5, L); mk(cx + S + 5, cz, 5, L);
+  { const t = 3.2; OBST.push([cx, cz - S - 5, L / 2, t], [cx - S - 5, cz, t, L / 2], [cx + S + 5, cz, t, L / 2]); if (gate) OBST.push([cx - 110, cz + S + 5, 87, t], [cx + 110, cz + S + 5, 87, t]); else OBST.push([cx, cz + S + 5, L / 2, t]); }
+  mk(cx, cz - S - 5, L, 5); if (gate) { mk(cx - 110, cz + S + 5, 174, 5); mk(cx + 110, cz + S + 5, 174, 5); } else mk(cx, cz + S + 5, L, 5); mk(cx - S - 5, cz, 5, L); mk(cx + S + 5, cz, 5, L);
   const pts = [[-S - 5, -S - 5], [S + 5, -S - 5], [-S - 5, S + 5], [S + 5, S + 5]]; if (gate) pts.push([-30, S + 5], [30, S + 5]);
   for (const [dx, dz] of pts) {
     const x = cx + dx, z = cz + dz, gy = height(x, z);
@@ -501,7 +502,7 @@ qGeo.setAttribute('aSize', new THREE.BufferAttribute(qSize, 1));
 qGeo.setAttribute('aAng', new THREE.BufferAttribute(qAng, 1));
 const petalMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.NormalBlending, uniforms: { uScale: { value: 400 }, uPetal: { value: petalTex } },
-  vertexShader: `attribute float aAge;attribute float aSize;attribute float aAng;varying float vA;varying float vAng;varying float vF;uniform float uScale;void main(){vA=aAge;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,1.);vF=mix(.16,1.,smoothstep(4.,26.,d));gl_PointSize=min(aSize*(1.-aAge*.4)*uScale/d,44.);}`,
+  vertexShader: `attribute float aAge;attribute float aSize;attribute float aAng;varying float vA;varying float vAng;varying float vF;uniform float uScale;void main(){vA=aAge;vAng=aAng;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,1.);vF=mix(.05,1.,smoothstep(4.,28.,d));float sc=mix(.30,1.,smoothstep(5.,28.,d));gl_PointSize=min(aSize*sc*(1.-aAge*.4)*uScale/d,44.);}`,
   fragmentShader: `uniform sampler2D uPetal;varying float vA;varying float vAng;varying float vF;void main(){vec2 p=gl_PointCoord-.5;float ca=cos(vAng),sa=sin(vAng);vec2 uv=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca)+.5;if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)discard;vec4 tx=texture2D(uPetal,uv);if(tx.a<.06)discard;gl_FragColor=vec4(tx.rgb,tx.a*(1.-vA*vA)*vF);}`
 });
 const petalPts = new THREE.Points(qGeo, petalMat); petalPts.frustumCulled = false; petalPts.renderOrder = 6; scene.add(petalPts); pmU = petalMat; pmU.uniforms.uScale.value = innerHeight * scale * .25;
