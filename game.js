@@ -1863,7 +1863,8 @@ function applyLook(i, quiet) {
   setPoster(L.n === 'ملصق');
   hemi.color.setHex(L.hemiS); hemi.groundColor.setHex(L.hemiG);
   sun.color.setHex(L.sunC); fill.color.setHex(L.fillC);
-  baseHemi = L.hemiI; baseSun = L.sunI; baseFill = L.fillI;
+  // تباين أعلى: ضوء شمس أقوى وظل أعمق، فالمباني بتاخد شكل بدل ما تبقى مسطحة
+  baseHemi = L.hemiI * 0.72; baseSun = L.sunI * 1.45; baseFill = L.fillI * 0.75;
   hemi.intensity = L.hemiI; sun.intensity = L.sunI; fill.intensity = L.fillI;
   FOG0.setHex(L.fog);
   if (L.dens) { scene.fog.density = L.dens; WX_FOG0 = L.dens; }
