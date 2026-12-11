@@ -1231,6 +1231,7 @@ const ptO = new THREE.Object3D(); let ptT = 0;
 const pnGeo = (() => { const g0 = new THREE.PlaneGeometry(.95, .62, 3, 1); const pa = g0.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, -x * x * .55); } g0.computeVertexNormals();
   const cc2 = []; for (let i = 0; i < pa.count; i++) { const k = .74 + .26 * (pa.getX(i) / .475 * .5 + .5); cc2.push(k, k, k); }
   g0.setAttribute('color', new THREE.Float32BufferAttribute(cc2, 3)); return g0; })();
+let _pnPv = null;
 const PNN = 34, pnM = new THREE.InstancedMesh(pnGeo, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, emissive: 0x4a2030, emissiveIntensity: .6, fog: true }), PNN); pnM.frustumCulled = false; scene.add(pnM);
 const pnS = []; for (let i = 0; i < PNN; i++) pnS.push({ x: Math.random(), y: Math.random(), z: Math.random(), v: 1.0 + Math.random() * .9, p: Math.random() * 6.28, r: Math.random() * 6.28, sc: .6 + Math.random() * .9, c: PTC[(i * 3) % PTC.length] });
 { const _c2 = new THREE.Color(); for (let i = 0; i < PNN; i++) pnM.setColorAt(i, _c2.setHex(pnS[i].c)); if (pnM.instanceColor) pnM.instanceColor.needsUpdate = true; }
@@ -1279,14 +1280,15 @@ function petalTick(dt) {
     const gy = Math.max(height(x, z), 0); const y = gy + .4 + fy * H;
     ptO.position.set(x, y, z); ptO.rotation.set(ptT * 2 + s.r, ptT * 1.4 + s.p, s.r); ptO.scale.setScalar(s.sc); ptO.updateMatrix(); ptM.setMatrixAt(i, ptO.matrix); }
   ptM.instanceMatrix.needsUpdate = true;
-  const nn = quality === 'low' ? 12 : quality === 'mid' ? 24 : PNN; pnM.count = nn;
+  const nn = quality === 'low' ? 12 : quality === 'mid' ? 24 : PNN; pnM.count = nn; const _pnP = _pnPv || (_pnPv = new THREE.Vector3());
   const W2 = 26, H2 = 15;
   for (let i = 0; i < nn; i++) { const s = pnS[i];
     const fy = ((s.y - ptT * s.v * .05) % 1 + 1) % 1, fx = ((s.x + ptT * .018) % 1 + 1) % 1;
     const x = W2 * (fx + Math.round((st.x / W2) - fx)) + Math.sin(ptT * .8 + s.p) * 1.8, z = W2 * (s.z + Math.round((st.z / W2) - s.z)) + Math.cos(ptT * .6 + s.p) * 1.8;
     const gy = Math.max(height(x, z), 0); const y = gy + 1.2 + fy * H2;
     const dxc = x - camera.position.x, dyc = y - camera.position.y, dzc = z - camera.position.z; const near = dxc * dxc + dyc * dyc + dzc * dzc < 20;
-    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 1.6 + s.r, ptT * 1.1 + s.p, s.r + Math.sin(ptT + s.p) * .5); ptO.scale.setScalar(near ? 0 : s.sc); ptO.updateMatrix(); pnM.setMatrixAt(i, ptO.matrix); }
+    const pv2 = _pnP.set(x, y, z).project(camera); const overHud = pv2.z < 1 && pv2.y < -.25 && Math.abs(pv2.x) < 1.2;
+    ptO.position.set(x, y, z); ptO.rotation.set(ptT * 1.6 + s.r, ptT * 1.1 + s.p, s.r + Math.sin(ptT + s.p) * .5); ptO.scale.setScalar((near || overHud) ? 0 : s.sc); ptO.updateMatrix(); pnM.setMatrixAt(i, ptO.matrix); }
   pnM.instanceMatrix.needsUpdate = true;
 }
 { // hero sakura trees around dojo, village and the castle approach
