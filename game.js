@@ -604,7 +604,7 @@ const balls = []; const ballMat = new THREE.SpriteMaterial({ map: glowTex([[0, '
 const shocks = []; const shockGeo = new THREE.RingGeometry(.8, 1, 32); shockGeo.rotateX(-Math.PI / 2);
 
 // ---------- game state ----------
-const st = { mode: 'fly', hp: 100, wanted: 0, bounty: 0, run: false, yaw: 0, pitch: -.12, roll: 0, speed: 45, x: 0, y: 120, z: 282, score: 0, kills: 0, boost: 0, t: 0 };
+const st = { mode: 'fly', hp: 100, wanted: 0, bounty: 0, run: false, yaw: 0, pitch: -.12, roll: 0, speed: 45, x: 0, y: 120, z: 293, score: 0, kills: 0, boost: 0, t: 0 };
 window.__st = st;
 const input = { x: 0, y: 0, boost: false, fire: false };
 const keys = {};
