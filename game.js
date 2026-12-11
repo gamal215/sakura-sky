@@ -329,7 +329,7 @@ walls(0, 0, S, true); walls(720, -520, 90, false); walls(-620, 600, 60, false);
 {
   const gates = [];
   for (const [fn, ts] of [[roadA, [.05, .22, .42, .62, .82, .96]], [roadB, [.1, .3, .5, .7, .92]], [roadC, [.3, .55, .75, .93]]]) for (const t of ts) { const p = fn(t), q2 = fn(Math.min(t + .004, 1)); gates.push([p[0], p[1], Math.atan2(-(q2[0] - p[0]), -(q2[1] - p[1])), 1]); }
-  gates.push([0, S + 12, 0, 1.7], [riverX(-60) , -60, 0, 1.2]);
+  gates.push([0, S + 34, 0, 1.7], [riverX(-60) , -60, 0, 1.2]);
   const pil = new THREE.InstancedMesh(new THREE.CylinderGeometry(.5, .6, 1, 8), new THREE.MeshLambertMaterial({ color: 0xc43a2e, emissive: 0x2a0808 }), gates.length * 2);
   const bm = new THREE.InstancedMesh(bodyGeo, new THREE.MeshLambertMaterial({ color: 0xc43a2e, emissive: 0x2a0808 }), gates.length * 2);
   const topb = new THREE.InstancedMesh(bodyGeo, new THREE.MeshLambertMaterial({ color: 0x1c1822 }), gates.length);
@@ -695,7 +695,7 @@ let fpsAcc = 0, fpsN = 0, last = performance.now(), fireTimer = 0, fireAcc = 0;
 const HJ = [293.66, 329.63, 349.23, 440, 466.16, 587.33, 659.25, 698.46, 880, 932.33];
 function petalGust() {
   for (let i = 0; i < 100; i++) { const a = Math.random() * 6.28, sp = 5 + Math.random() * 14, rr = 2.2 + Math.random() * 3.4; emit(st.x + Math.cos(a) * rr + fwd.x * 2.5, st.y + (Math.random() - .2) * 3.6, st.z + Math.sin(a) * rr + fwd.z * 2.5, Math.cos(a) * sp + fwd.x * st.speed * .6, (Math.random() - .2) * 8, Math.sin(a) * sp + fwd.z * st.speed * .6, 2.5 + Math.random() * 2.5, .85 + Math.random() * 1.0, 1); }
-  st.score += 5; if (AC) [0, 2, 4, 6].forEach((k, i) => setTimeout(() => sfx(HJ[k + 3], HJ[k + 3] * .998, 1.6, .1, 'sine'), i * 120)); toast('نسمة بتلات 🌸');
+  st.score += 5; if (AC) [0, 2, 4, 6].forEach((k, i) => setTimeout(() => sfx(HJ[k + 3], HJ[k + 3] * .998, 1.6, .1, 'sine'), i * 120)); toast('نسمة بتلات');
 }
 function fireBall() {
   const s = new THREE.Sprite(ballMat); s.scale.set(7, 7, 1); s.position.set(st.x, st.y - 1, st.z); scene.add(s);
@@ -843,10 +843,10 @@ function sailMove(ix, iy, boost, dt) {
 }
 function shipToggle() {
   if (st.mode !== 'walk') return;
-  if (!sailing) { if (Math.hypot(st.x - ship.x, st.z - ship.z) > 26) return; sailing = true; sailSp = 0; st.x = ship.x; st.z = ship.z; st.yaw = ship.yaw; toast('⛵ أبحرت! المدفع للضرب، احذر القراصنة'); $('bShip').textContent = 'انزل'; $('bFire').innerHTML = 'مدفع<br>💣'; }
-  else { let ok = false; for (let d = 6; d <= 34; d += 2) { const px = st.x - Math.sin(st.yaw) * -d, pz = st.z + Math.cos(st.yaw) * d * 0; const qx = st.x + fwd.x * d, qz = st.z + fwd.z * d; if (height(qx, qz) > .3) { st.x = qx; st.z = qz; st.y = height(qx, qz); ok = true; break; } } if (ok) { sailing = false; sailSp = 0; toast('نزلت على الشاطئ'); $('bShip').textContent = 'أبحر'; $('bFire').innerHTML = 'اضرب<br>⚔️'; } else toast('مفيش شاطئ قدامك، قرّب للبر'); }
+  if (!sailing) { if (Math.hypot(st.x - ship.x, st.z - ship.z) > 26) return; sailing = true; sailSp = 0; st.x = ship.x; st.z = ship.z; st.yaw = ship.yaw; toast('⛵ أبحرت! المدفع للضرب، احذر القراصنة'); $('bShip').textContent = 'انزل'; $('bFire').textContent = 'مدفع'; }
+  else { let ok = false; for (let d = 6; d <= 34; d += 2) { const px = st.x - Math.sin(st.yaw) * -d, pz = st.z + Math.cos(st.yaw) * d * 0; const qx = st.x + fwd.x * d, qz = st.z + fwd.z * d; if (height(qx, qz) > .3) { st.x = qx; st.z = qz; st.y = height(qx, qz); ok = true; break; } } if (ok) { sailing = false; sailSp = 0; toast('نزلت على الشاطئ'); $('bShip').textContent = 'أبحر'; $('bFire').textContent = 'اضرب'; } else toast('مفيش شاطئ قدامك، قرّب للبر'); }
 }
-let quest = 0; const QS = ['📜 كلّم شيخ المدينة قدام القلعة', '📜 وصّل الرسالة للملكة ميزوكي في المملكة الشراعية', ''];
+let quest = 0; const QS = ['كلّم شيخ المدينة قدام القلعة', 'وصّل الرسالة للملكة ميزوكي في المملكة الشراعية', ''];
 const ELDER = 5, QUEEN = 9; armyPos[ELDER] = [-4, -83, 1, 1.5]; npcBY[ELDER] = height(-4, -83); armyPos[QUEEN] = [120, 1449, 1, 1.5]; npcBY[QUEEN] = height(120, 1449);
 // ---- royal guards, pirates, cannons
 const KGN = 8, kgM = new THREE.InstancedMesh(guardGeo, new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x7fe8f0 }), KGN); kgM.frustumCulled = false; kgM.castShadow = true; scene.add(kgM);
@@ -869,7 +869,7 @@ const NPIR = 3; for (const p of [[-100, 1250], [330, 1350], [-60, 1680]]) { cons
 function splash(x, y, z) { for (let i = 0; i < 18; i++) emit(x + (Math.random() - .5) * 2, y, z + (Math.random() - .5) * 2, (Math.random() - .5) * 6, 4 + Math.random() * 6, (Math.random() - .5) * 6, 1.1, 4 + Math.random() * 4, 2); if (AC) sfx(140, 50, .3, .2, 'sine'); }
 function fireCB(x, y, z, vx, vy, vz, own) { const sp = new THREE.Sprite(ballMat); sp.scale.set(3, 3, 1); sp.position.set(x, y, z); scene.add(sp); CB.push({ sp, vx, vy, vz, own }); if (AC) { thud(); swish(); } }
 function cannon() { if (!sailing || cbCool > 0) return; cbCool = LV >= 7 ? .5 : .9; fireCB(st.x + fwd.x * 8, SEA_Y + 4, st.z + fwd.z * 8, fwd.x * 72, 20, fwd.z * 72, 0); }
-function sinkShip() { toast('💥 غرقت السفينة! رجعت للميناء'); sailing = false; sailSp = 0; shipHp = 100; ship.x = 160; ship.z = 1060; ship.yaw = Math.PI; st.x = 138; st.z = 1056; st.y = height(138, 1056); st.score = Math.max(0, st.score - 100); $('bShip').textContent = 'أبحر'; $('bFire').innerHTML = 'اضرب<br>⚔️'; }
+function sinkShip() { toast('💥 غرقت السفينة! رجعت للميناء'); sailing = false; sailSp = 0; shipHp = 100; ship.x = 160; ship.z = 1060; ship.yaw = Math.PI; st.x = 138; st.z = 1056; st.y = height(138, 1056); st.score = Math.max(0, st.score - 100); $('bShip').textContent = 'أبحر'; $('bFire').textContent = 'اضرب'; }
 function seaTick(dt) {
   cbCool -= dt; battle = false;
   for (const p of PIR) {
@@ -928,8 +928,8 @@ function setMode(m) {
   if (m === 'walk' && height(st.x, st.z) < -1.1) { toast('مفيش أرض تحتك، اهبط على الشاطئ'); return; }
   if (m === 'fly') sailing = false;
   if (m === st.mode) return; st.mode = m; document.body.classList.toggle('walk', m === 'walk');
-  hero.scale.setScalar(m === 'walk' ? .5 : 1.05); if (m === 'walk') { st.y = height(st.x, st.z); st.pitch = 0; st.roll = 0; st.speed = 0; lean.rotation.x = -.05; $('bLand').textContent = 'تحليق'; $('bFire').innerHTML = 'اضرب<br>⚔️'; toast('هبطت. امشي وكلّم الناس'); }
-  else { st.y += 8; st.pitch = .3; st.speed = 30; lean.rotation.x = -.2; $('bLand').textContent = 'هبوط'; $('bFire').innerHTML = 'بتلات<br>🌸'; $('dlg').style.display = 'none'; }
+  hero.scale.setScalar(m === 'walk' ? .5 : 1.05); if (m === 'walk') { st.y = height(st.x, st.z); st.pitch = 0; st.roll = 0; st.speed = 0; lean.rotation.x = -.05; $('bLand').textContent = 'تحليق'; $('bFire').textContent = 'اضرب'; toast('هبطت. امشي وكلّم الناس'); }
+  else { st.y += 8; st.pitch = .3; st.speed = 30; lean.rotation.x = -.2; $('bLand').textContent = 'هبوط'; $('bFire').textContent = 'بتلات'; $('dlg').style.display = 'none'; }
 }
 function walkMove(ix, iy, boost, dt) {
   if (sailing) { sailMove(ix, iy, boost, dt); return; }
@@ -993,8 +993,8 @@ try { const j = JSON.parse(localStorage.getItem('ember-prog') || 'null'); if (j)
 const need = l => Math.round(120 * Math.pow(l, 1.45));
 function saveProg() { try { localStorage.setItem('ember-prog', JSON.stringify({ lv: LV, xp: XP })); } catch (e) { } }
 function ATKR() { return LV >= 3 ? 1.4 : 1; }
-const pw = document.createElement('div'); pw.style.cssText = 'position:absolute;top:100px;left:12px;font:700 12px sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;direction:rtl'; pw.innerHTML = '<span id="lvT"></span><div style="width:110px;height:5px;border-radius:3px;background:#0006;margin-top:3px;overflow:hidden"><div id="xpB" style="height:100%;background:#ffd36a;width:0"></div></div>'; document.body.appendChild(pw);
-const bA = document.createElement('div'); bA.className = 'btn'; bA.id = 'bAbil'; bA.style.cssText = 'right:calc(190px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px;display:none;background:#c4601faa;border-color:#ffd36a'; bA.innerHTML = 'لهب<br>🔥'; document.body.appendChild(bA);
+const pw = document.createElement('div'); pw.style.cssText = 'position:absolute;top:calc(146px + env(safe-area-inset-top));left:12px;font:700 12px sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;direction:rtl'; pw.innerHTML = '<span id="lvT"></span><div style="width:110px;height:5px;border-radius:3px;background:#0006;margin-top:3px;overflow:hidden"><div id="xpB" style="height:100%;background:#ffd36a;width:0"></div></div>'; document.body.appendChild(pw);
+const bA = document.createElement('div'); bA.className = 'btn'; bA.id = 'bAbil'; bA.style.cssText = 'right:calc(190px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px;display:none;background:#c4601faa;border-color:#ffd36a'; bA.textContent = 'لهب'; document.body.appendChild(bA);
 function progHud() { $('lvT').textContent = 'مستوى ' + LV + (LV >= MAXLV ? ' ★' : ''); $('xpB').style.width = (LV >= MAXLV ? 100 : Math.min(100, XP / need(LV) * 100)) + '%'; bA.style.display = LV >= 5 && st.mode === 'walk' ? 'flex' : 'none'; bA.style.opacity = abilCd > 0 ? .4 : 1; bD.style.opacity = dashCd > 0 ? .4 : 1; bF.style.borderColor = holdT >= .9 ? '#ffd36a' : ''; }
 function addXP(n) { if (LV >= MAXLV) return; XP += n; while (LV < MAXLV && XP >= need(LV)) { XP -= need(LV); LV++; toast('⭐ مستوى ' + LV + '! ' + SK[LV]); levelFx(); } saveProg(); }
 function levelFx() { burst(st.x, st.y + 2, st.z, 50); if (AC) [0, 4, 7, 12].forEach((k, i) => setTimeout(() => sfx(440 * Math.pow(2, k / 12), 440 * Math.pow(2, k / 12), .6, .12, 'triangle'), i * 110)); }
@@ -1033,9 +1033,9 @@ function qTick() {
   if (QP2.pir + QP2.kg + QP2.gd + QP2.sea !== sig0) saveQ2();
   for (let i = 0; i < QD.length; i++) { const q = QD[i]; if (QP2.done.includes(i) || qProg(q) < q.goal) continue; QP2.done.push(i); if (!QP2.cos.includes(q.cos)) QP2.cos.push(q.cos); toast('🏆 أنجزت: ' + q.n + ' (+' + q.xp + ' خبرة، فتحت ' + COS[q.cos][0] + ')'); addXP(q.xp); levelFx(); saveQ2(); renderQ(); }
 }
-const qb = document.createElement('div'); qb.className = 'btn'; qb.style.cssText = 'top:calc(46px + env(safe-area-inset-top));left:130px;width:44px;height:34px;border-radius:17px;font-size:15px'; qb.textContent = '📜'; document.body.appendChild(qb);
+const qb = document.createElement('div'); qb.className = 'btn'; qb.style.cssText = 'top:calc(46px + env(safe-area-inset-top));right:calc(160px + env(safe-area-inset-right));width:34px;height:34px;border-radius:17px;font-size:11px;padding:0;line-height:34px;text-align:center'; qb.textContent = 'مهام'; document.body.appendChild(qb);
 const qp = document.createElement('div'); qp.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,460px);max-height:80vh;overflow:auto;background:#241238ee;border:2px solid #ffc87a99;border-radius:14px;padding:10px 12px;color:#fff;font:600 13px sans-serif;direction:rtl;display:none;pointer-events:auto;z-index:20'; document.body.appendChild(qp);
-function renderQ() { let h = '<div style="font-size:15px;margin-bottom:6px">📜 المهام والأزياء <span id="qx" style="float:left;padding:2px 10px;border:1px solid #fff6;border-radius:10px">✕</span></div>'; QD.forEach((q, i) => { const p = Math.min(qProg(q), q.goal), dn = QP2.done.includes(i); h += `<div style="margin:5px 0;opacity:${dn ? .6 : 1}">${dn ? '✅' : '⬜'} <b>${q.n}</b>: ${q.d} (${p}/${q.goal})<div style="font-size:11px;color:#ffd36a">جائزة: ${q.xp} خبرة + ${COS[q.cos][0]}</div></div>`; }); h += '<div style="margin-top:8px">الأزياء:</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'; COS.forEach((c, i) => { const ok = QP2.cos.includes(i); h += `<span data-c="${i}" style="padding:6px 10px;border-radius:10px;border:2px solid ${QP2.cur === i ? '#ffd36a' : '#fff4'};background:${ok ? '#' + c[1].toString(16).padStart(6, '0') + 'cc' : '#0008'};opacity:${ok ? 1 : .45}">${ok ? c[0] : '🔒'}</span>`; }); h += '</div>'; qp.innerHTML = h; }
+function renderQ() { let h = '<div style="font-size:15px;margin-bottom:6px">المهام والأزياء <span id="qx" style="float:left;padding:2px 10px;border:1px solid #fff6;border-radius:10px">✕</span></div>'; QD.forEach((q, i) => { const p = Math.min(qProg(q), q.goal), dn = QP2.done.includes(i); h += `<div style="margin:5px 0;opacity:${dn ? .6 : 1}">${dn ? '✅' : '⬜'} <b>${q.n}</b>: ${q.d} (${p}/${q.goal})<div style="font-size:11px;color:#ffd36a">جائزة: ${q.xp} خبرة + ${COS[q.cos][0]}</div></div>`; }); h += '<div style="margin-top:8px">الأزياء:</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'; COS.forEach((c, i) => { const ok = QP2.cos.includes(i); h += `<span data-c="${i}" style="padding:6px 10px;border-radius:10px;border:2px solid ${QP2.cur === i ? '#ffd36a' : '#fff4'};background:${ok ? '#' + c[1].toString(16).padStart(6, '0') + 'cc' : '#0008'};opacity:${ok ? 1 : .45}">${ok ? c[0] : '🔒'}</span>`; }); h += '</div>'; qp.innerHTML = h; }
 qp.addEventListener('pointerdown', e => { e.stopPropagation(); const t = e.target; if (t.id === 'qx') qp.style.display = 'none'; else if (t.dataset && t.dataset.c !== undefined && QP2.cos.includes(+t.dataset.c)) { QP2.cur = +t.dataset.c; applyCos(); saveQ2(); renderQ(); } });
 qb.addEventListener('pointerdown', e => { e.preventDefault(); renderQ(); qp.style.display = qp.style.display === 'block' ? 'none' : 'block'; });
 applyCos();
@@ -1351,14 +1351,14 @@ function chTalk() {
   $('dlg').innerHTML = '<b>' + d[2] + '</b> <small>(' + d[3] + ')</small><div>' + line + '</div>'; $('dlg').style.display = 'block'; dlgT = 5; if (AC) sfx(660, 880, .3, .08, 'triangle'); saveQ2(); return true;
 }
 // ===== v23: day/night cycle, four seasons, animals (deer, cranes, fireflies), history lines =====
-const DAYLEN = 7200, SEAS = [['🌸 ربيع', 0xffffff, 0x000000, 0xffc4d6, .9], ['☀️ صيف', 0xa8e890, 0x000000, 0xcfe890, 1], ['🍂 خريف', 0xffa458, 0x000000, 0xe8742a, 1.2], ['❄️ شتاء', 0xdfe8ff, 0x606878, 0xffffff, 1.5]];
+const DAYLEN = 7200, SEAS = [['ربيع', 0xffffff, 0x000000, 0xffc4d6, .9], ['صيف', 0xa8e890, 0x000000, 0xcfe890, 1], ['خريف', 0xffa458, 0x000000, 0xe8742a, 1.2], ['شتاء', 0xdfe8ff, 0x606878, 0xffffff, 1.5]];
 let seasonI = 0, tod = 0.02, todFreeze = false, year = 0, dayAcc = 0, famine = false; try { const j = JSON.parse(localStorage.getItem('sakura-clock') || 'null'); if (j) { tod = +j.tod || .02; seasonI = (j.s | 0) % 4; year = j.y | 0; dayAcc = +j.d || 0; } } catch (e) { } let baseHemi = hemi.intensity, baseSun = sun.intensity, baseFill = fill.intensity;
 const nOv = document.createElement('div'); nOv.style.cssText = 'position:fixed;inset:0;pointer-events:none;background:rgba(8,16,56,0);transition:none'; const stars = document.createElement('canvas'); stars.width = 512; stars.height = 256; stars.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:55%;pointer-events:none;opacity:0';
 { const c = stars.getContext('2d'); for (let i = 0; i < 160; i++) { c.fillStyle = 'rgba(255,255,255,' + (.3 + Math.random() * .7) + ')'; const r = Math.random() < .12 ? 1.6 : .8; c.fillRect(Math.random() * 512, Math.random() * 256, r, r); } }
 const cv0 = document.getElementById('c'); cv0.after(nOv); nOv.after(stars);
 const tInfo = document.createElement('div'); tInfo.style.cssText = 'position:absolute;top:calc(88px + env(safe-area-inset-top));right:12px;font:700 12px sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;direction:rtl'; document.body.appendChild(tInfo);
-function mkB(txt, left) { const b = document.createElement('div'); b.className = 'btn'; b.style.cssText = 'top:calc(46px + env(safe-area-inset-top));left:' + left + 'px;width:44px;height:34px;border-radius:17px;font-size:15px'; b.textContent = txt; document.body.appendChild(b); return b; }
-const bSea = mkB('🍂', 180), bTod = mkB('🌙', 230);
+function mkB(txt, left) { const b = document.createElement('div'); b.className = 'btn'; b.style.cssText = 'top:calc(46px + env(safe-area-inset-top));right:calc(' + left + 'px + env(safe-area-inset-right));width:34px;height:34px;border-radius:17px;font-size:11px;padding:0;line-height:34px;text-align:center'; b.textContent = txt; document.body.appendChild(b); return b; }
+const bSea = mkB('فصل', 122), bTod = mkB('وقت', 84);
 function applySeason() {
   const S = SEAS[seasonI]; const tm = treesMesh.material; tm.color.setHex(S[1]); tm.emissive.setHex(S[2]); tm.needsUpdate = true;
   window.__sak && window.__sak.material.color.setHex(S[1]); if (window.__sak) window.__sak.material.emissive.setHex(seasonI === 3 ? 0x505860 : 0x2a1218);
@@ -1368,7 +1368,7 @@ function applySeason() {
 function nextSeason() { seasonI = (seasonI + 1) % 4; if (seasonI === 0) year++; dayAcc = 0; applySeason(); toast(SEAS[seasonI][0]); if (typeof worldSeason === 'function') worldSeason(); }
 bSea.addEventListener('pointerdown', e => { e.preventDefault(); nextSeason(); });
 bTod.addEventListener('pointerdown', e => { e.preventDefault(); tod = (tod + .25) % 1; toast(todName()); });
-const todName = () => tod < .35 ? '🌅 غروب' : tod < .5 ? '🌆 مساء' : tod < .9 ? '🌙 ليل' : '🌄 فجر';
+const todName = () => tod < .35 ? 'غروب' : tod < .5 ? 'مساء' : tod < .9 ? 'ليل' : 'فجر';
 let FOG0 = FOG.clone(), FOGN = new THREE.Color(0x14183a), FOGD = new THREE.Color(0xe8b0a0);
 let lastDay = 0; var chTalk_;
 function dayTick(dt) {
@@ -1713,7 +1713,7 @@ window.__game = { SOLD, SACKS, cropPos, RAB, HOR, warCheck, worldSeason, famineG
 if (P.get('auto')) { begin(); }
 requestAnimationFrame(frame);
 // ===== v25: طقس حيّ (مطر، عاصفة رعدية، ثلج، ضباب) + ثلج الأرض + تفتّح الساكورا + وضع تصوير =====
-const WXK = { clear: ['☀️', 'صافي'], rain: ['🌧️', 'مطر'], storm: ['⛈️', 'عاصفة رعدية'], snow: ['❄️', 'ثلج'], mist: ['🌫️', 'ضباب'] };
+const WXK = { clear: ['', 'صافي'], rain: ['', 'مطر'], storm: ['', 'عاصفة رعدية'], snow: ['', 'ثلج'], mist: ['', 'ضباب'] };
 let wxKind = 'clear', wxTimer = 70, wxAmt = 0, wxFlash = 0, wxNextFlash = 8, wxForced = false;
 let WX_FOG0 = scene.fog.density;
 let terrMat = null;
@@ -1741,7 +1741,7 @@ function wxPick() {
 function wxSet(k, silent) {
   wxKind = k; wxAmt = 0; wxTimer = 100 + Math.random() * 130; wxNextFlash = 4 + Math.random() * 6;
   if (k === 'rain' || k === 'storm' || k === 'snow') for (const p of PR) { p.x = st.x + (Math.random() - .5) * 110; p.z = st.z + (Math.random() - .5) * 110; p.y = st.y - 16 + Math.random() * 66; }
-  if (!silent) toast(k === 'clear' ? '☀️ صفا الجو' : WXK[k][0] + ' ' + WXK[k][1]);
+  if (!silent) toast(k === 'clear' ? 'صفا الجو' : WXK[k][1]);
 }
 function weatherTick(dt) {
   if (!wxForced) { wxTimer -= dt; if (wxTimer <= 0) wxSet(wxPick()); }
@@ -1801,7 +1801,7 @@ progTick = function (dt) { _progTickV25(dt); weatherTick(dt); };
 let photo = false;
 try { pw.id = 'lvhud'; tInfo.id = 'tinfo'; } catch (e) { }
 function setPhoto(v) { photo = v; document.body.classList.toggle('photo', v); todFreeze = v; }
-{ const b = mkB('📷', 282); b.addEventListener('pointerdown', e => { e.preventDefault(); setPhoto(!photo); }); }
+{ const b = mkB('صورة', 46); b.addEventListener('pointerdown', e => { e.preventDefault(); setPhoto(!photo); }); }
 addEventListener('keydown', e => { if (e.code === 'KeyP') setPhoto(!photo); });
 document.getElementById('c').addEventListener('pointerdown', e => { if (photo) { e.preventDefault(); setPhoto(false); } }, true);
 Object.assign(window.__game, { fwBurst, festGet: () => festOn, setFest: v => { festOn = v; flanM.visible = fl2M.visible = v; }, setWeather: k => { wxSet(k, true); wxForced = true; wxAmt = k === 'clear' ? 0 : 1; }, weatherGet: () => wxKind, weatherAmt: () => wxAmt, setWeatherAuto: () => { wxForced = false; }, photo: () => photo, setPhoto });
@@ -1893,6 +1893,6 @@ function setPoster(on) {
 }
 
 applyLook(lookI, true);
-{ const b = mkB('🎨', 334); b.title = 'لوحة الألوان'; b.addEventListener('pointerdown', e => { e.preventDefault(); applyLook(lookI + 1); }); }
+{ const b = mkB('لون', 8); b.title = 'لوحة الألوان'; b.addEventListener('pointerdown', e => { e.preventDefault(); applyLook(lookI + 1); }); }
 window.__look = applyLook; window.__looks = LOOKS.map(l => l.n); window.__lookI = () => lookI;
 Object.assign(window.__game, { setLook: applyLook, looks: () => LOOKS.map(l => l.n) });
