@@ -591,6 +591,7 @@ const shocks = []; const shockGeo = new THREE.RingGeometry(.8, 1, 32); shockGeo.
 
 // ---------- game state ----------
 const st = { mode: 'fly', hp: 100, wanted: 0, bounty: 0, run: false, yaw: .35, pitch: -.12, roll: 0, speed: 45, x: 0, y: 120, z: 230, score: 0, kills: 0, boost: 0, t: 0 };
+window.__st = st;
 const input = { x: 0, y: 0, boost: false, fire: false };
 const keys = {};
 addEventListener('keydown', e => { keys[e.code] = 1; if (e.code === 'Space') input.fire = true; });
@@ -947,9 +948,9 @@ function walkMove(ix, iy, boost, dt) {
   if (attackT > 0) { attackT -= dt; lean.rotation.y = lerp(-1.1, 1.1, 1 - attackT / .3); if (attackT <= 0) lean.rotation.y = 0; }
 }
 function walkCamera(dt) {
-  camPos.set(st.x - fwd.x * 5.6, st.y + 3.4, st.z - fwd.z * 5.6); { const f = camClear(camPos.x, camPos.z, 1.6); if (f < 1) { camPos.x = st.x + (camPos.x - st.x) * f; camPos.z = st.z + (camPos.z - st.z) * f; camPos.y = st.y + 3.4 + (1 - f) * 2; } } camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
+  camPos.set(st.x - fwd.x * 8.4, st.y + 4.3, st.z - fwd.z * 8.4); { const f = camClear(camPos.x, camPos.z, 1.6); if (f < 1) { camPos.x = st.x + (camPos.x - st.x) * f; camPos.z = st.z + (camPos.z - st.z) * f; camPos.y = st.y + 4.3 + (1 - f) * 2; } } camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
   const cg = Math.max(height(camera.position.x, camera.position.z), SEA_Y) + 2; if (camera.position.y < cg) camera.position.y = cg;
-  camera.up.set(0, 1, 0); camLook.set(st.x + fwd.x * 4, st.y + 1.7, st.z + fwd.z * 4); camera.lookAt(camLook);
+  camera.up.set(0, 1, 0); camLook.set(st.x + fwd.x * 6.5, st.y + 1.9, st.z + fwd.z * 6.5); camera.lookAt(camLook);
   if (Math.abs(camera.fov - 60) > .05) { camera.fov = lerp(camera.fov, 60, .1); camera.updateProjectionMatrix(); }
 }
 function nearestNpc(range) { let b = -1, bd = range * range; for (let i = 0; i < army.count; i++) if (alive[i]) { const p = npcAt(i, st.t), dx = p[0] - st.x, dz = p[1] - st.z, d = dx * dx + dz * dz; if (d < bd) { bd = d; b = i; } } return b; }
