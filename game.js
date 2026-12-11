@@ -159,6 +159,20 @@ for (const [fn, len] of [[roadA, ROAD_A_LEN], [roadB, 900], [roadC, 1500]]) {
     if (g.attributes.normal.getY(0) < 0) { const ia = g.index.array; for (let i = 0; i < ia.length; i += 3) { const t3 = ia[i + 1]; ia[i + 1] = ia[i + 2]; ia[i + 2] = t3; } g.index.needsUpdate = true; g.computeVertexNormals(); }
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: hex, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide }));
     m.receiveShadow = true; scene.add(m);
+    if (dy < .3) { // stone joints: cross seams every 4 units + one centre joint
+      const P = (tt, ss) => (axis === 0 ? [tt, ss] : [ss, tt]);
+      const sv = [], si = []; let q = 0;
+      const quad = (t0q, t1q, s0q, s1q) => {
+        for (const [tt, ss] of [[t0q, s0q], [t0q, s1q], [t1q, s1q], [t1q, s0q]]) { const [x, z] = P(tt, ss); sv.push(x, height(x, z) + dy + .03, z); }
+        si.push(q, q + 1, q + 2, q, q + 2, q + 3); q += 4;
+      };
+      for (let t = t0 + 4; t < t1 - 1; t += 4) quad(t - .16, t + .16, a + .25, b - .25);
+      quad(t0, t1, -.13, .13);
+      const sg = new THREE.BufferGeometry();
+      sg.setAttribute('position', new THREE.Float32BufferAttribute(sv, 3)); sg.setIndex(si); sg.computeVertexNormals();
+      const sm = new THREE.Mesh(sg, new THREE.MeshLambertMaterial({ color: 0x4b463f, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, side: THREE.DoubleSide }));
+      sm.receiveShadow = true; scene.add(sm);
+    }
   };
   const Z0 = -S - 14, Z1 = S + 30;
   strip(1, -8.3, 8.3, Z0, Z1, 130, .12, 0x8a8378, .20);
@@ -590,7 +604,7 @@ const balls = []; const ballMat = new THREE.SpriteMaterial({ map: glowTex([[0, '
 const shocks = []; const shockGeo = new THREE.RingGeometry(.8, 1, 32); shockGeo.rotateX(-Math.PI / 2);
 
 // ---------- game state ----------
-const st = { mode: 'fly', hp: 100, wanted: 0, bounty: 0, run: false, yaw: .35, pitch: -.12, roll: 0, speed: 45, x: 0, y: 120, z: 230, score: 0, kills: 0, boost: 0, t: 0 };
+const st = { mode: 'fly', hp: 100, wanted: 0, bounty: 0, run: false, yaw: 0, pitch: -.12, roll: 0, speed: 45, x: 0, y: 120, z: 282, score: 0, kills: 0, boost: 0, t: 0 };
 window.__st = st;
 const input = { x: 0, y: 0, boost: false, fire: false };
 const keys = {};
@@ -1213,7 +1227,10 @@ const ptS = []; for (let i = 0; i < PTN; i++) ptS.push({ x: Math.random(), y: Ma
 { const _c = new THREE.Color(); for (let i = 0; i < PTN; i++) ptM.setColorAt(i, _c.setHex(ptS[i].c)); if (ptM.instanceColor) ptM.instanceColor.needsUpdate = true; }
 const ptO = new THREE.Object3D(); let ptT = 0;
 // near-field petal layer: a few big flat petals drifting past the camera (poster silhouettes)
-const PNN = 34, pnM = new THREE.InstancedMesh(new THREE.PlaneGeometry(.95, .62), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: true }), PNN); pnM.frustumCulled = false; scene.add(pnM);
+const pnGeo = (() => { const g0 = new THREE.PlaneGeometry(.95, .62, 3, 1); const pa = g0.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i); pa.setZ(i, -x * x * .55); } g0.computeVertexNormals();
+  const cc2 = []; for (let i = 0; i < pa.count; i++) { const k = .74 + .26 * (pa.getX(i) / .475 * .5 + .5); cc2.push(k, k, k); }
+  g0.setAttribute('color', new THREE.Float32BufferAttribute(cc2, 3)); return g0; })();
+const PNN = 34, pnM = new THREE.InstancedMesh(pnGeo, new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, emissive: 0x4a2030, emissiveIntensity: .6, fog: true }), PNN); pnM.frustumCulled = false; scene.add(pnM);
 const pnS = []; for (let i = 0; i < PNN; i++) pnS.push({ x: Math.random(), y: Math.random(), z: Math.random(), v: 1.0 + Math.random() * .9, p: Math.random() * 6.28, r: Math.random() * 6.28, sc: .6 + Math.random() * .9, c: PTC[(i * 3) % PTC.length] });
 { const _c2 = new THREE.Color(); for (let i = 0; i < PNN; i++) pnM.setColorAt(i, _c2.setHex(pnS[i].c)); if (pnM.instanceColor) pnM.instanceColor.needsUpdate = true; }
 
